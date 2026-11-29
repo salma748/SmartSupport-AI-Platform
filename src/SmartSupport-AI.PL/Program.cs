@@ -1,4 +1,8 @@
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using System.Threading.Tasks;
+using SmartSupport_AI.BLL.Services.Classes.Authentication;
+using SmartSupport_AI.BLL.Services.Interfaces.Authentication;
 using SmartSupport_AI.BLL.Services.Classes.Conversations;
 using SmartSupport_AI.BLL.Services.Classes.Orders;
 using SmartSupport_AI.BLL.Services.Classes.Tickets;
@@ -6,6 +10,7 @@ using SmartSupport_AI.BLL.Services.Interfaces.Conversations;
 using SmartSupport_AI.BLL.Services.Interfaces.Orders;
 using SmartSupport_AI.BLL.Services.Interfaces.Tickets;
 using SmartSupport_AI.DAL.Contexts;
+using SmartSupport_AI.DAL.Entites;
 using SmartSupport_AI.DAL.Repositories.Classes;
 using SmartSupport_AI.DAL.Repositories.Classes.Conversations;
 using SmartSupport_AI.DAL.Repositories.Classes.KnowledgeBase;
@@ -23,7 +28,7 @@ namespace SmartSupport_AI.PL
 {
     public class Program
     {
-        public static void Main(string[] args)
+        static async Task Main(string[] args)
         {
             var builder = WebApplication.CreateBuilder(args);
 
@@ -33,10 +38,26 @@ namespace SmartSupport_AI.PL
             builder.Services.AddDbContext<SmartSupportDbContext>(options =>
                 options.UseSqlServer(connectionString));
 
+            builder.Services
+                .AddIdentity<User, IdentityRole<int>>()
+                .AddEntityFrameworkStores<SmartSupportDbContext>()
+                .AddDefaultTokenProviders();
+
+            builder.Services.ConfigureApplicationCookie(options =>
+            {
+                options.LoginPath = "/Account/Login";
+                options.AccessDeniedPath = "/Account/AccessDenied";
+                options.ExpireTimeSpan = TimeSpan.FromHours(2);
+                options.SlidingExpiration = true;
+            });
+
             builder.Services.AddScoped<IAIConfigurationRepository, AIConfigurationRepository>();
 
             // Generic Repository
             builder.Services.AddScoped(typeof(IGenericRepository<>), typeof(GenericRepository<>));
+
+            // Authentication module
+            builder.Services.AddScoped<IAuthenticationService, AuthenticationService>();
 
             // Conversations & Messaging module
             builder.Services.AddScoped<IConversationRepository, ConversationRepository>();
@@ -71,12 +92,35 @@ namespace SmartSupport_AI.PL
 
             var app = builder.Build();
 
+            using (var scope = app.Services.CreateScope())
+            {
+                var roleManager = scope.ServiceProvider
+                    .GetRequiredService<RoleManager<IdentityRole<int>>>();
+
+                string[] roles =
+                {
+                    "Customer",
+                    "SupportAgent",
+                    "Administrator"
+                };
+
+                foreach (var role in roles)
+                {
+                    if (!await roleManager.RoleExistsAsync(role))
+                    {
+                        await roleManager.CreateAsync(new IdentityRole<int>(role));
+                    }
+                }
+            }
+
             // Configure the HTTP request pipeline.
             if (!app.Environment.IsDevelopment())
             {
                 app.UseExceptionHandler("/Home/Error");
             }
             app.UseRouting();
+
+            app.UseAuthentication();
 
             app.UseAuthorization();
 

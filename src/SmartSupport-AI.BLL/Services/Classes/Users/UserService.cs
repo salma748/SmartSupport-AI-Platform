@@ -18,6 +18,7 @@ namespace SmartSupport_AI.BLL.Services.Classes.Users
             ArgumentOutOfRangeException.ThrowIfNegativeOrZero(userId);
 
             var user = await _userRepository.GetByIdAsync(userId);
+
             if (user is null)
             {
                 return null;
@@ -25,39 +26,47 @@ namespace SmartSupport_AI.BLL.Services.Classes.Users
 
             return new UserProfileDto
             {
-                UserId = user.UserId,
+                UserId = user.Id,
                 FullName = user.FullName,
-                Email = user.Email,
-                Phone = user.Phone
+                Email = user.Email ?? string.Empty,
+                Phone = user.PhoneNumber
             };
         }
 
-        public async Task<UserProfileDto?> UpdateProfileAsync(int userId, UpdateUserProfileDto dto)
+        public async Task<UserProfileDto?> UpdateProfileAsync(
+            int userId,
+            UpdateUserProfileDto dto)
         {
             ArgumentOutOfRangeException.ThrowIfNegativeOrZero(userId);
             ArgumentNullException.ThrowIfNull(dto);
 
             var fullName = dto.FullName;
-            ArgumentException.ThrowIfNullOrWhiteSpace(fullName, nameof(dto.FullName));
+
+            ArgumentException.ThrowIfNullOrWhiteSpace(
+                fullName, nameof(dto.FullName));
+
             fullName = fullName.Trim();
+
             var phone = dto.Phone?.Trim();
 
             var user = await _userRepository.GetByIdAsync(userId);
+
             if (user is null)
             {
                 return null;
             }
 
             user.FullName = fullName;
-            user.Phone = string.IsNullOrEmpty(phone) ? null : phone;
+            user.PhoneNumber = string.IsNullOrEmpty(phone) ? null : phone;
+
             await _userRepository.SaveChangesAsync();
 
             return new UserProfileDto
             {
-                UserId = user.UserId,
+                UserId = user.Id,
                 FullName = user.FullName,
-                Email = user.Email,
-                Phone = user.Phone
+                Email = user.Email ?? string.Empty,
+                Phone = user.PhoneNumber
             };
         }
     }

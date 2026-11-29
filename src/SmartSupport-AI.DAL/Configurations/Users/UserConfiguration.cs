@@ -8,25 +8,16 @@ namespace SmartSupport_AI.DAL.Configurations
     {
         public void Configure(EntityTypeBuilder<User> builder)
         {
-            builder.HasKey(e => e.UserId);
+            builder.ToTable("Users");
 
-            builder.Property(e => e.FullName).IsRequired();
+            builder.Property(e => e.FullName)
+                .IsRequired();
 
-            builder.Property(e => e.Email)
-                .IsRequired()
-                .HasMaxLength(256);
+            builder.Property(e => e.Status)
+                .IsRequired();
 
-            builder.HasIndex(e => e.Email).IsUnique();
-
-            builder.Property(e => e.PasswordHash).IsRequired();
-
-            builder.Property(e => e.Phone).IsRequired(false);
-
-            builder.Property(e => e.Role).IsRequired();
-
-            builder.Property(e => e.Status).IsRequired();
-
-            builder.Property(e => e.CreatedAt).IsRequired();
+            builder.Property(e => e.CreatedAt)
+                .IsRequired();
 
             builder.HasMany<Attachment>()
                 .WithOne(e => e.Uploader)

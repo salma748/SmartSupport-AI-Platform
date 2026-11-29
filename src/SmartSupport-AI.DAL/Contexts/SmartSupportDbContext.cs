@@ -1,13 +1,13 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using SmartSupport_AI.DAL.Entites;
 
 namespace SmartSupport_AI.DAL.Contexts
 {
-    public class SmartSupportDbContext : DbContext
+    public class SmartSupportDbContext : IdentityDbContext<User, IdentityRole<int>, int>
     {
         public SmartSupportDbContext(DbContextOptions<SmartSupportDbContext> options) : base(options) { }
-
-        public DbSet<User> Users { get; set; } = null!;
         public DbSet<Customer> Customers { get; set; } = null!;
         public DbSet<SupportAgent> SupportAgents { get; set; } = null!;
         public DbSet<Administrator> Administrators { get; set; } = null!;
