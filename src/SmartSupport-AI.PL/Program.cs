@@ -1,6 +1,8 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using System.Threading.Tasks;
+using SmartSupport_AI.BLL.Services.Classes.Authentication;
+using SmartSupport_AI.BLL.Services.Interfaces.Authentication;
 using SmartSupport_AI.BLL.Services.Classes.Conversations;
 using SmartSupport_AI.BLL.Services.Classes.Orders;
 using SmartSupport_AI.BLL.Services.Classes.Tickets;
@@ -53,6 +55,9 @@ namespace SmartSupport_AI.PL
 
             // Generic Repository
             builder.Services.AddScoped(typeof(IGenericRepository<>), typeof(GenericRepository<>));
+
+            // Authentication module
+            builder.Services.AddScoped<IAuthenticationService, AuthenticationService>();
 
             // Conversations & Messaging module
             builder.Services.AddScoped<IConversationRepository, ConversationRepository>();
