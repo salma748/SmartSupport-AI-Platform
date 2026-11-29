@@ -16,6 +16,7 @@ using SmartSupport_AI.DAL.Repositories.Interfaces.Conversations;
 using SmartSupport_AI.DAL.Repositories.Interfaces.KnowledgeBase;
 using SmartSupport_AI.DAL.Repositories.Interfaces.Orders;
 using SmartSupport_AI.DAL.Repositories.Interfaces.Tickets;
+using SmartSupport_AI.PL.Hubs;
 using SmartSupport_AI.PL.Services.FileStorage;
 
 namespace SmartSupport_AI.PL
@@ -65,6 +66,7 @@ namespace SmartSupport_AI.PL
             builder.Services.AddScoped<IRefundService, RefundService>();
 
             // Add services to the container.
+            builder.Services.AddSignalR();
             builder.Services.AddControllersWithViews();
 
             var app = builder.Build();
@@ -77,6 +79,8 @@ namespace SmartSupport_AI.PL
             app.UseRouting();
 
             app.UseAuthorization();
+
+            app.MapHub<ChatHub>("/chatHub");
 
             app.MapStaticAssets();
             app.MapControllerRoute(
