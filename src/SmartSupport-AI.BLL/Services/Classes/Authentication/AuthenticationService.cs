@@ -14,10 +14,13 @@ namespace SmartSupport_AI.BLL.Services.Classes.Authentication
         private readonly UserManager<User> _userManager;
         private readonly ICustomerRepository _customerRepository;
 
-        public AuthenticationService(UserManager<User> userManager,ICustomerRepository customerRepository)
+        private readonly SignInManager<User> _signInManager;
+
+        public AuthenticationService(UserManager<User> userManager,ICustomerRepository customerRepository,SignInManager<User> signInManager)
         {
             _userManager = userManager;
             _customerRepository = customerRepository;
+            _signInManager = signInManager;
         }
 
         public async Task<IdentityResultDto> RegisterCustomerAsync(RegisterDto dto)
@@ -78,6 +81,39 @@ namespace SmartSupport_AI.BLL.Services.Classes.Authentication
 
             result.Succeeded = true;
             return result;
+        }
+
+        public async Task<IdentityResultDto> LoginAsync(LoginDto dto)
+        {
+            var result = new IdentityResultDto();
+
+            var user = await _userManager.FindByEmailAsync(dto.Email.Trim());
+
+            if (user == null)
+            {
+                result.Errors.Add("Invalid email or password.");
+                return result;
+            }
+
+            var signInResult = await _signInManager.PasswordSignInAsync(
+                user,
+                dto.Password,
+                isPersistent: false,
+                lockoutOnFailure: false);
+
+            if (!signInResult.Succeeded)
+            {
+                result.Errors.Add("Invalid email or password.");
+                return result;
+            }
+
+            result.Succeeded = true;
+            return result;
+        }
+
+        public async Task LogoutAsync()
+        {
+            await _signInManager.SignOutAsync();
         }
     }
 }
