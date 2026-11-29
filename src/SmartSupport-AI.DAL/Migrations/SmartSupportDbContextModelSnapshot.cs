@@ -13,7 +13,6 @@ namespace SmartSupport_AI.DAL.Migrations
     [DbContext(typeof(SmartSupportDbContext))]
     partial class SmartSupportDbContextModelSnapshot : ModelSnapshot
     {
-        /// <inheritdoc />
         protected override void BuildModel(ModelBuilder modelBuilder)
         {
 #pragma warning disable 612, 618
@@ -56,6 +55,10 @@ namespace SmartSupport_AI.DAL.Migrations
                     b.HasKey("ConfigId");
 
                     b.HasIndex("CreatedBy");
+
+                    b.HasIndex("IsActive")
+                        .IsUnique()
+                        .HasFilter("[IsActive] = 1");
 
                     b.HasIndex("VersionNumber")
                         .IsUnique();
@@ -204,6 +207,10 @@ namespace SmartSupport_AI.DAL.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("FilePath")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<long>("FileSize")
                         .HasColumnType("bigint");
 
@@ -245,6 +252,9 @@ namespace SmartSupport_AI.DAL.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("ConversationId"));
 
+                    b.Property<int?>("AgentId")
+                        .HasColumnType("int");
+
                     b.Property<string>("Channel")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
@@ -272,6 +282,8 @@ namespace SmartSupport_AI.DAL.Migrations
                         .HasColumnType("nvarchar(max)");
 
                     b.HasKey("ConversationId");
+
+                    b.HasIndex("AgentId");
 
                     b.HasIndex("ConfigId");
 
@@ -1038,6 +1050,11 @@ namespace SmartSupport_AI.DAL.Migrations
 
             modelBuilder.Entity("SmartSupport_AI.DAL.Entites.Conversation", b =>
                 {
+                    b.HasOne("SmartSupport_AI.DAL.Entites.SupportAgent", "Agent")
+                        .WithMany()
+                        .HasForeignKey("AgentId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
                     b.HasOne("SmartSupport_AI.DAL.Entites.AIConfiguration", "Configuration")
                         .WithMany()
                         .HasForeignKey("ConfigId")
@@ -1049,6 +1066,8 @@ namespace SmartSupport_AI.DAL.Migrations
                         .HasForeignKey("CustomerId")
                         .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
+
+                    b.Navigation("Agent");
 
                     b.Navigation("Configuration");
 
