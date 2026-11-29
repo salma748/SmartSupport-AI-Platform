@@ -31,92 +31,106 @@ namespace SmartSupport_AI.BLL.Services.Classes.Conversations
             _fileStorageService = fileStorageService;
         }
 
-        public async Task<AttachmentDto?> UploadAttachmentAsync(
-                int conversationId,
-                int messageId,
-                int customerId,
-                Stream fileStream,
-                string fileName,
-                string contentType,
-                long fileSize)
+        public async Task<List<AttachmentDto>?> UploadAttachmentsAsync(
+            int conversationId,
+            int messageId,
+            int customerId,
+            List<AttachmentUploadDto> files)
         {
-            if (fileStream == null || !fileStream.CanRead)
-                throw new ArgumentException("Invalid file stream.");
+            if (files == null || files.Count == 0)
+                throw new ArgumentException("At least one file must be provided.");
 
-            if (string.IsNullOrWhiteSpace(fileName))
-                throw new ArgumentException("File name cannot be empty.");
-
-            if (fileSize <= 0)
-                throw new ArgumentException("File cannot be empty.");
-
-            const long maxFileSize = 10 * 1024 * 1024;
-
-            if (fileSize > maxFileSize)
-                throw new ArgumentException("File size exceeds the 10 MB limit.");
-
-            var extension = Path.GetExtension(fileName).ToLowerInvariant();
-
-            var allowedExtensions = new[] { ".pdf", ".png", ".jpg", ".jpeg" };
-
-            if (!allowedExtensions.Contains(extension))
-                throw new ArgumentException("File type is not supported.");
-
-            var conversation = await _conversationRepository
-                .GetByIdAsync(conversationId);
+            var conversation = await _conversationRepository.GetByIdAsync(conversationId);
 
             if (conversation == null || conversation.CustomerId != customerId)
                 return null;
 
             var message = await _messageRepository.GetByIdAsync(messageId);
 
-            if (message == null || message.ConversationId != conversationId)
+            if (message == null ||message.ConversationId != conversationId ||message.CustomerId != customerId)
+            {
                 return null;
-
+            }
 
             var customer = await _customerRepository.GetByIdAsync(customerId);
 
             if (customer == null)
                 return null;
 
-            var filePath = await _fileStorageService.SaveFileAsync(
-                fileStream,
-                fileName,
-                contentType);
+            const long maxFileSize = 10 * 1024 * 1024;
+
+            var allowedExtensions = new[] { ".pdf", ".png", ".jpg", ".jpeg" };
+
+            foreach (var file in files)
+            {
+                if (file.FileStream == null || !file.FileStream.CanRead)
+                    throw new ArgumentException("Invalid file stream.");
+
+                if (string.IsNullOrWhiteSpace(file.FileName))
+                    throw new ArgumentException("File name cannot be empty.");
+
+                if (file.FileSize <= 0 || file.FileSize > maxFileSize)
+                    throw new ArgumentException(
+                        "Each file must be between 1 byte and 10 MB.");
+
+                var extension = Path.GetExtension(file.FileName).ToLowerInvariant();
+
+                if (!allowedExtensions.Contains(extension))
+                    throw new ArgumentException($"File type is not supported: {file.FileName}");
+            }
+
+            var savedFilePaths = new List<string>();
+            var attachments = new List<Attachment>();
 
             try
             {
-
-                var attachment = new Attachment
+                foreach (var file in files)
                 {
-                    MessageId = messageId,
-                    TicketId = null,
-                    UploadedBy = customer.UserId,
-                    FileName = Path.GetFileName(fileName),
-                    FileType = contentType,
-                    FilePath = filePath,
-                    FileSize = fileSize,
-                    UploadedAt = DateTime.UtcNow
-                };
+                    var filePath = await _fileStorageService.SaveFileAsync(
+                        file.FileStream,
+                        file.FileName,
+                        file.ContentType);
 
+                    savedFilePaths.Add(filePath);
 
-                _attachmentRepository.Add(attachment);
+                    var attachment = new Attachment
+                    {
+                        MessageId = messageId,
+                        TicketId = null,
+                        UploadedBy = customer.UserId,
+                        FileName = Path.GetFileName(file.FileName),
+                        FileType = file.ContentType,
+                        FilePath = filePath,
+                        FileSize = file.FileSize,
+                        UploadedAt = DateTime.UtcNow
+                    };
+
+                    attachments.Add(attachment);
+                }
+
+                foreach (var attachment in attachments)
+                {
+                    _attachmentRepository.Add(attachment);
+                }
 
                 await _attachmentRepository.SaveChangesAsync();
 
-                return new AttachmentDto
+                return attachments.Select(a => new AttachmentDto
                 {
-                    AttachmentId = attachment.AttachmentId,
-                    MessageId = messageId,
-                    FileName = attachment.FileName,
-                    FileType = attachment.FileType,
-                    FileSize = attachment.FileSize,
-                    UploadedAt = attachment.UploadedAt
-                };
+                    AttachmentId = a.AttachmentId,
+                    MessageId = a.MessageId!.Value,
+                    FileName = a.FileName,
+                    FileType = a.FileType,
+                    FileSize = a.FileSize,
+                    UploadedAt = a.UploadedAt
+                }).ToList();
             }
             catch
             {
-                // Remove the physical file if saving metadata fails.
-                await _fileStorageService.DeleteFileAsync(filePath);
+                foreach (var filePath in savedFilePaths)
+                {
+                    await _fileStorageService.DeleteFileAsync(filePath);
+                }
 
                 throw;
             }
