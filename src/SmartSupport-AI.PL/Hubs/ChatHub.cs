@@ -1,4 +1,7 @@
 ﻿using Microsoft.AspNetCore.SignalR;
+using SmartSupport_AI.BLL.DTOs.Conversations;
+using SmartSupport_AI.BLL.Services.Interfaces.AI;
+using SmartSupport_AI.BLL.Services.Interfaces.Conversations;
 using SmartSupport_AI.DAL.Repositories.Interfaces.Conversations;
 
 namespace SmartSupport_AI.PL.Hubs
@@ -6,10 +9,17 @@ namespace SmartSupport_AI.PL.Hubs
     public class ChatHub : Hub
     {
         private readonly IConversationRepository _conversationRepository;
+        private readonly IMessageService _messageService;
+        private readonly IAIAgentService _aiAgentService;
 
-        public ChatHub(IConversationRepository conversationRepository)
+        public ChatHub(
+            IConversationRepository conversationRepository,
+            IMessageService messageService,
+            IAIAgentService aiAgentService)
         {
             _conversationRepository = conversationRepository;
+            _messageService = messageService;
+            _aiAgentService = aiAgentService;
         }
 
         public async Task JoinConversation(int conversationId, int customerId)
@@ -24,6 +34,30 @@ namespace SmartSupport_AI.PL.Hubs
             var groupName = $"conversation_{conversationId}";
 
             await Groups.AddToGroupAsync(Context.ConnectionId, groupName);
+        }
+
+        // Saves the customer's message, then lets the AI Agent reply. Both are sent to the conversation group.
+        public async Task SendMessage(int conversationId, int customerId, string content)
+        {
+            var message = await _messageService.SendMessageAsync(
+                customerId,
+                new SendMessageDto { ConversationId = conversationId, Content = content });
+
+            if (message == null)
+            {
+                throw new HubException("You are not authorized to send messages to this conversation.");
+            }
+
+            var groupName = $"conversation_{conversationId}";
+
+            await Clients.Group(groupName).SendAsync("ReceiveMessage", message);
+
+            var reply = await _aiAgentService.ReplyAsync(conversationId, customerId, message.MessageId, Context.ConnectionAborted);
+
+            if (reply != null)
+            {
+                await Clients.Group(groupName).SendAsync("ReceiveMessage", reply.Message);
+            }
         }
     }
 }

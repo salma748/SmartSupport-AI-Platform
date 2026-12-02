@@ -1,6 +1,9 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using System.Threading.Tasks;
+using SmartSupport_AI.BLL.DTOs.AI;
+using SmartSupport_AI.BLL.Services.Classes.AI;
+using SmartSupport_AI.BLL.Services.Interfaces.AI;
 using SmartSupport_AI.BLL.Services.Classes.Authentication;
 using SmartSupport_AI.BLL.Services.Interfaces.Authentication;
 using SmartSupport_AI.BLL.Services.Classes.Conversations;
@@ -113,6 +116,17 @@ namespace SmartSupport_AI.PL
 
             builder.Services.AddScoped<IOrderService, OrderService>();
             builder.Services.AddScoped<IRefundService, RefundService>();
+
+            // AI Agent module (Gemini)
+            builder.Services.Configure<GeminiOptions>(builder.Configuration.GetSection("Gemini"));
+            builder.Services.AddHttpClient<IGeminiClient, GeminiClient>(client =>
+                client.Timeout = TimeSpan.FromSeconds(60));
+
+            builder.Services.AddScoped<IAIResponseRepository, AIResponseRepository>();
+            builder.Services.AddScoped<IToolExecutionRepository, ToolExecutionRepository>();
+            builder.Services.AddScoped<IResponseArticleRepository, ResponseArticleRepository>();
+
+            builder.Services.AddScoped<IAIAgentService, AIAgentService>();
 
             // Add services to the container.
             builder.Services.AddSignalR();
