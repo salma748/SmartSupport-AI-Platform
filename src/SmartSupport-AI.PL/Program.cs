@@ -4,11 +4,15 @@ using System.Threading.Tasks;
 using SmartSupport_AI.BLL.Services.Classes.Authentication;
 using SmartSupport_AI.BLL.Services.Interfaces.Authentication;
 using SmartSupport_AI.BLL.Services.Classes.Conversations;
+using SmartSupport_AI.BLL.Services.Classes.KnowledgeBase;
 using SmartSupport_AI.BLL.Services.Classes.Orders;
 using SmartSupport_AI.BLL.Services.Classes.Tickets;
+using SmartSupport_AI.BLL.Services.Classes.Users;
 using SmartSupport_AI.BLL.Services.Interfaces.Conversations;
+using SmartSupport_AI.BLL.Services.Interfaces.KnowledgeBase;
 using SmartSupport_AI.BLL.Services.Interfaces.Orders;
 using SmartSupport_AI.BLL.Services.Interfaces.Tickets;
+using SmartSupport_AI.BLL.Services.Interfaces.Users;
 using SmartSupport_AI.DAL.Contexts;
 using SmartSupport_AI.DAL.Entites;
 using SmartSupport_AI.DAL.Repositories.Classes;
@@ -16,11 +20,13 @@ using SmartSupport_AI.DAL.Repositories.Classes.Conversations;
 using SmartSupport_AI.DAL.Repositories.Classes.KnowledgeBase;
 using SmartSupport_AI.DAL.Repositories.Classes.Orders;
 using SmartSupport_AI.DAL.Repositories.Classes.Tickets;
+using SmartSupport_AI.DAL.Repositories.Classes.Users;
 using SmartSupport_AI.DAL.Repositories.Interfaces;
 using SmartSupport_AI.DAL.Repositories.Interfaces.Conversations;
 using SmartSupport_AI.DAL.Repositories.Interfaces.KnowledgeBase;
 using SmartSupport_AI.DAL.Repositories.Interfaces.Orders;
 using SmartSupport_AI.DAL.Repositories.Interfaces.Tickets;
+using SmartSupport_AI.DAL.Repositories.Interfaces.Users;
 using SmartSupport_AI.PL.Hubs;
 using SmartSupport_AI.PL.Services.FileStorage;
 
@@ -51,13 +57,35 @@ namespace SmartSupport_AI.PL
                 options.SlidingExpiration = true;
             });
 
-            builder.Services.AddScoped<IAIConfigurationRepository, AIConfigurationRepository>();
-
             // Generic Repository
             builder.Services.AddScoped(typeof(IGenericRepository<>), typeof(GenericRepository<>));
 
             // Authentication module
             builder.Services.AddScoped<IAuthenticationService, AuthenticationService>();
+
+            // Users module
+            builder.Services.AddScoped<IUserRepository, UserRepository>();
+            builder.Services.AddScoped<ICustomerRepository, CustomerRepository>();
+            builder.Services.AddScoped<ISupportAgentRepository, SupportAgentRepository>();
+            builder.Services.AddScoped<IAdministratorRepository, AdministratorRepository>();
+
+            builder.Services.AddScoped<IUserService, UserService>();
+            builder.Services.AddScoped<ICustomerService, CustomerService>();
+            builder.Services.AddScoped<ISupportAgentService, SupportAgentService>();
+            builder.Services.AddScoped<IAdministratorService, AdministratorService>();
+
+            // Knowledge Base module
+            builder.Services.AddScoped<IKnowledgeArticleRepository, KnowledgeArticleRepository>();
+            builder.Services.AddScoped<IArticleCategoryRepository, ArticleCategoryRepository>();
+            builder.Services.AddScoped<IIntentRepository, IntentRepository>();
+            builder.Services.AddScoped<IAIConfigurationRepository, AIConfigurationRepository>();
+            builder.Services.AddScoped<ISystemPolicyRepository, SystemPolicyRepository>();
+
+            builder.Services.AddScoped<IKnowledgeArticleService, KnowledgeArticleService>();
+            builder.Services.AddScoped<IArticleCategoryService, ArticleCategoryService>();
+            builder.Services.AddScoped<IIntentService, IntentService>();
+            builder.Services.AddScoped<IAIConfigurationService, AIConfigurationService>();
+            builder.Services.AddScoped<ISystemPolicyService, SystemPolicyService>();
 
             // Conversations & Messaging module
             builder.Services.AddScoped<IConversationRepository, ConversationRepository>();
