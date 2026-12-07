@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Sign In | SmartSupport AI">
+<title>Sign In | SmartSupport AI</title>
+<link rel="stylesheet" href="css/styles.css">
+
+</head>
+
+<body class="auth-page">
+
+<main class="auth-card">
+  <a class="auth-brand" href="index.html"><span class="brand-mark">N</span><span>NEXORA<span class="brand-ai"> AI</span></span></a>
+  <span class="eyebrow">WELCOME BACK</span>
+  <h1>Sign in to your account</h1>
+  <p class="subtitle">Enter your details to continue to your customer support space.</p>
+  <form class="auth-form" id="signin-form">
+    <label class="field-label" for="email">Email address</label>
+    <input id="email" name="email" type="email" placeholder="you@example.com" autocomplete="username" required maxlength="255">
+    <label class="field-label" for="password">Password</label>
+    <input id="password" name="password" type="password" placeholder="Enter your password" autocomplete="current-password" required>
+    <div class="auth-options">
+      <label class="check-label"><input type="checkbox" name="rememberMe"> Remember me</label>
+      <a href="forgot-password.html">Forgot password?</a>
+    </div>
+    <button class="primary-btn" type="submit">Sign in <span aria-hidden="true">→</span></button>
+    <p class="auth-error" id="error" role="alert"></p>
+  </form>
+  <p class="auth-footer">Don't have an account? <a href="signup.html"><strong>Create account</strong></a></p>
+  <a class="back-link" href="index.html">← Back to home</a>
+</main>
+
+<script src="js/config.js"></script>
+<script src="js/api.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
+

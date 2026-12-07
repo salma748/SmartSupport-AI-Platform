@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Customer Portal | SmartSupport AI</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body data-page="customer">
+  <header class="topbar">
+    <a class="brand" href="index.html"><span class="brand-mark">N</span><span> NEXORA<span class="brand-ai"> AI</span></span></a>
+    <div class="topbar-right"><div class="avatar">E</div></div>
+  </header>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <p class="side-label">MENU</p>
+      <a class="nav-link active" href="#overview" data-section="overview">⌂ <span>Overview</span></a>
+      <a class="nav-link" href="#chat" data-section="chat">▤ <span>Messages</span><b class="nav-count">2</b></a>
+      <a class="nav-link" href="#orders" data-section="orders">▣ <span>My orders</span></a>
+      <a class="nav-link" href="#tickets" data-section="tickets">◷ <span>Support tickets</span></a>
+      <a class="nav-link" href="#knowledge" data-section="knowledge">◇ <span>Help center</span></a>
+      <div class="sidebar-bottom"><a class="nav-link" href="index.html">↪ <span>Switch demo role</span></a></div>
+    </aside>
+    <main class="main-content">
+      <section class="page-section active" id="overview">
+        <div class="page-heading"><div><span class="eyebrow">CUSTOMER SPACE</span><h1>Good morning </h1><p class="muted">Here’s a quick look at your support activity.</p></div><button class="button primary" data-open-section="chat">＋ Start a conversation</button></div>
+        <div class="stats-grid">
+          <article class="stat-card"><span class="stat-icon blue">▣</span><span class="stat-label">Total orders</span><strong></strong><small class="muted">Across your account</small></article>
+          <article class="stat-card"><span class="stat-icon purple">▤</span><span class="stat-label">Open conversations</span><strong></strong><small class="muted">We’re here to help</small></article>
+          <article class="stat-card"><span class="stat-icon green">✓</span><span class="stat-label">Resolved requests</span><strong></strong><small class="muted">All caught up</small></article>
+        </div>
+        <div class="content-grid">
+          <article class="panel"><div class="panel-heading"><div><h2>Recent conversations</h2><p class="muted">Your latest support activity</p></div><button class="text-button" data-open-section="chat">View all</button></div>
+            <div class="conversation-row"><div class="chat-avatar ai-avatar">✦</div><div class="row-main"><strong>Where is my order?</strong><small class="muted"></small></div></div>
+            <div class="conversation-row"><div class="chat-avatar agent-avatar">M</div><div class="row-main"><strong>Return request</strong><small class="muted"></small></div></div>
+          </article>
+          <article class="panel"><div class="panel-heading"><div><h2>Need a hand?</h2><p class="muted">Find the right support, quickly.</p></div></div><a class="help-tile" href="#chat" data-open-section="chat"><span class="tile-icon purple">✦</span><span><strong>Chat with AI assistant</strong><small>Get quick answers anytime</small></span><span class="tile-arrow">→</span></a><a class="help-tile" href="#knowledge" data-open-section="knowledge"><span class="tile-icon blue">◇</span><span><strong>Browse help articles</strong><small>Explore helpful guides</small></span><span class="tile-arrow">→</span></a></article>
+        </div>
+        <article class="panel order-preview"><div class="panel-heading"><div><h2>Recent order</h2><p class="muted">A quick update on your latest purchase</p></div><button class="text-button" data-open-section="orders">All orders</button></div><div class="order-line"></div></article>
+      </section>
+      <section class="page-section" id="chat">
+        <div class="page-heading"><div><span class="eyebrow">WE’RE LISTENING</span><h1>Your conversations</h1><p class="muted">Ask a question or continue where you left off.</p></div></div>
+        <div class="chat-layout">
+          <aside class="panel chat-list"><div class="panel-heading"><h2>Messages</h2><span class="status status-open">2 active</span></div><button class="chat-list-item selected"><div class="chat-avatar ai-avatar">✦</div><span class="row-main"><strong>Where is my order?</strong><small class="muted">Today · 10:42 AM</small></span></button><button class="chat-list-item"><div class="chat-avatar agent-avatar">M</div><span class="row-main"><strong>Return request</strong><small class="muted">Yesterday</small></span></button></aside>
+          <section class="panel chat-window"><div class="chat-window-head"><div class="chat-avatar ai-avatar">✦</div><div class="row-main"><strong>AI Support Assistant</strong><small class="online-dot">● Online · Usually replies instantly</small></div></div><div class="messages" id="messages"><div class="message assistant-message">Hi Engy! 👋 I’m here to help. What can I do for you today?<small>10:40 AM</small></div><div class="message user-message">Can you check my latest order?</div><div class="message assistant-message">Of course! Your order <strong>#SS-2048</strong> has been shipped and is on its way. Would you like help with anything else?<small>10:42 AM</small></div></div><form class="chat-composer" id="chat-form"><input id="message-input" type="text" placeholder="Type your message..." autocomplete="off" required><button class="button primary" type="submit">Send ↑</button></form><p class="tiny-note">Demo conversation. Messages are not saved to a server.</p></section>
+        </div>
+      </section>
+
+      
+      <section class="page-section" id="orders"><div class="page-heading"><div><span class="eyebrow">YOUR PURCHASES</span><h1>My orders</h1><p class="muted">Track your orders and find help when you need it.</p></div></div><article class="panel"><div class="table-wrap"><table><thead><tr><th>ORDER</th><th>DATE</th><th>AMOUNT</th><th>STATUS</th><th></th></tr></thead><tbody><tr><td><strong>#SS-2048</strong></td><td>02 Dec 2026</td><td>$129.00</td><td><span class="status status-shipped">Shipped</span></td><td><button class="text-button" data-toast="Order details are demo-only.">View</button></td></tr><tr><td><strong>#SS-2031</strong></td><td>24 Nov 2026</td><td>$84.50</td><td><span class="status status-done">Delivered</span></td><td><button class="text-button" data-toast="Order details are demo-only.">View</button></td></tr><tr><td><strong>#SS-1980</strong></td><td>10 Nov 2026</td><td>$45.00</td><td><span class="status status-done">Delivered</span></td><td><button class="text-button" data-toast="Order details are demo-only.">View</button></td></tr></tbody></table></div></article></section>
+      <section class="page-section" id="tickets"><div class="page-heading"><div><span class="eyebrow">FOLLOW YOUR REQUESTS</span><h1>Support tickets</h1><p class="muted">Keep track of issues that need a little more attention.</p></div></div><article class="panel"><div class="ticket-card"><div><strong>Return request</strong><p class="muted">Ticket #TK-1052 · Updated yesterday</p></div><span class="status status-pending">In progress</span></div><div class="ticket-card"><div><strong>Payment confirmation</strong><p class="muted">Ticket #TK-1039 · Updated 28 Nov</p></div><span class="status status-done">Resolved</span></div></article></section>
+      <section class="page-section" id="knowledge"><div class="page-heading"><div><span class="eyebrow">HELP CENTER</span><h1>How can we help?</h1><p class="muted">Browse simple answers to common questions.</p></div></div><div class="search-box"><span>⌕</span><input id="article-search" placeholder="Search help articles..."></div><div class="article-grid" id="article-grid"><article class="panel article-card"><span class="tile-icon blue">▣</span><h3>Track your order</h3><p class="muted">Learn where to find your order status and delivery updates.</p><button class="text-button" data-toast="Article preview is demo-only.">Read article →</button></article><article class="panel article-card"><span class="tile-icon purple">↶</span><h3>Returns and refunds</h3><p class="muted">Understand the steps for requesting a return or refund.</p><button class="text-button" data-toast="Article preview is demo-only.">Read article →</button></article><article class="panel article-card"><span class="tile-icon green">♧</span><h3>Account and profile</h3><p class="muted">Manage your account details and preferences.</p><button class="text-button" data-toast="Article preview is demo-only.">Read article →</button></article></div></section>
+      <footer class="footer">© 2026 SmartSupport AI </footer>
+    </main>
+  </div>
+  <nav class="mobile-nav"><a href="#overview" data-section="overview">⌂<small>Home</small></a><a href="#chat" data-section="chat">▤<small>Chat</small></a><a href="#orders" data-section="orders">▣<small>Orders</small></a><a href="#tickets" data-section="tickets">◷<small>Tickets</small></a></nav>
+  <div class="toast" id="toast" role="status"></div>
+  <script src="js/config.js"></script><script src="js/api.js"></script><script src="js/app.js"></script>
+</body>
+</html>
