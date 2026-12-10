@@ -57,8 +57,7 @@
     }
     <hr>
     <div class="row"><span>Subtotal</span><strong>@StoreFormat.Money(Model.Cart.Subtotal)</strong></div>
-    <div class="row"><span>Delivery</span><strong>@(string.IsNullOrEmpty(Model.Form.Governorate) ? "depends on governorate" : Model.ShippingFee == 0 ? "Free" : StoreFormat.Money(Model.ShippingFee))</strong></div>
+    <div class="row"><span>Delivery</span><strong>@(string.IsNullOrEmpty(Model.Form.Governorate) ? "" : Model.ShippingFee == 0 ? "Free" : StoreFormat.Money(Model.ShippingFee))</strong></div>
     <div class="row total"><span>Total</span><strong>@StoreFormat.Money(Model.Cart.Subtotal + Model.ShippingFee)</strong></div>
-    <p class="muted small">Delivery: EGP 40 Cairo &amp; Giza, EGP 55 Alexandria, EGP 70 elsewhere. Free over EGP 3,000.</p>
   </aside>
 </div>
