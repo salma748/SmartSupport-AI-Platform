@@ -9,6 +9,8 @@ using SmartSupport_AI.BLL.Services.Interfaces.Authentication;
 using SmartSupport_AI.BLL.Services.Classes.Conversations;
 using SmartSupport_AI.BLL.Services.Classes.KnowledgeBase;
 using SmartSupport_AI.BLL.Services.Classes.Orders;
+using SmartSupport_AI.BLL.Services.Classes.Store;
+using SmartSupport_AI.BLL.Services.Interfaces.Store;
 using SmartSupport_AI.BLL.Services.Classes.Tickets;
 using SmartSupport_AI.BLL.Services.Classes.Users;
 using SmartSupport_AI.BLL.Services.Interfaces.Conversations;
@@ -31,6 +33,8 @@ using SmartSupport_AI.DAL.Repositories.Interfaces.Orders;
 using SmartSupport_AI.DAL.Repositories.Interfaces.Tickets;
 using SmartSupport_AI.DAL.Repositories.Interfaces.Users;
 using SmartSupport_AI.PL.Hubs;
+using SmartSupport_AI.PL.Infrastructure;
+using Microsoft.AspNetCore.Mvc;
 using SmartSupport_AI.PL.Services.FileStorage;
 
 namespace SmartSupport_AI.PL
@@ -52,13 +56,49 @@ namespace SmartSupport_AI.PL
                 .AddEntityFrameworkStores<SmartSupportDbContext>()
                 .AddDefaultTokenProviders();
 
+            // HTTP-only cookie authentication (ASP.NET Core Identity). The cookie is never readable by JavaScript.
             builder.Services.ConfigureApplicationCookie(options =>
             {
-                options.LoginPath = "/Account/Login";
+                options.LoginPath = "/Account/SignIn";
                 options.AccessDeniedPath = "/Account/AccessDenied";
+                options.Cookie.Name = "SmartSupport.Auth";
+                options.Cookie.HttpOnly = true;
+                options.Cookie.SameSite = SameSiteMode.Lax;
+                options.Cookie.SecurePolicy = builder.Environment.IsDevelopment()
+                    ? CookieSecurePolicy.SameAsRequest
+                    : CookieSecurePolicy.Always;
                 options.ExpireTimeSpan = TimeSpan.FromHours(2);
                 options.SlidingExpiration = true;
+
+                // API calls get 401/403 instead of an HTML redirect.
+                options.Events.OnRedirectToLogin = context =>
+                {
+                    if (context.Request.Path.StartsWithSegments("/api"))
+                        context.Response.StatusCode = StatusCodes.Status401Unauthorized;
+                    else
+                        context.Response.Redirect(context.RedirectUri);
+                    return Task.CompletedTask;
+                };
+                options.Events.OnRedirectToAccessDenied = context =>
+                {
+                    if (context.Request.Path.StartsWithSegments("/api"))
+                        context.Response.StatusCode = StatusCodes.Status403Forbidden;
+                    else
+                        context.Response.Redirect(context.RedirectUri);
+                    return Task.CompletedTask;
+                };
             });
+
+            // CSRF: every unsafe request (POST/PUT/DELETE) must carry the token in this header (see api.js).
+            builder.Services.AddAntiforgery(options =>
+            {
+                options.HeaderName = "RequestVerificationToken";
+                options.Cookie.Name = "SmartSupport.Csrf";
+                options.Cookie.HttpOnly = true;
+                options.Cookie.SameSite = SameSiteMode.Lax;
+            });
+
+            builder.Services.AddScoped<ApiExceptionFilter>();
 
             // Generic Repository
             builder.Services.AddScoped(typeof(IGenericRepository<>), typeof(GenericRepository<>));
@@ -117,6 +157,17 @@ namespace SmartSupport_AI.PL
             builder.Services.AddScoped<IOrderService, OrderService>();
             builder.Services.AddScoped<IRefundService, RefundService>();
 
+            // Store module (catalog, cart, checkout, tracking). The cart is kept in the session.
+            builder.Services.AddScoped<IStoreService, StoreService>();
+            builder.Services.AddDistributedMemoryCache();
+            builder.Services.AddSession(options =>
+            {
+                options.Cookie.Name = "BaytElAteeq.Cart";
+                options.Cookie.HttpOnly = true;
+                options.Cookie.IsEssential = true;
+                options.IdleTimeout = TimeSpan.FromDays(7);
+            });
+
             // AI Agent module (Gemini)
             builder.Services.Configure<GeminiOptions>(builder.Configuration.GetSection("Gemini"));
             builder.Services.AddHttpClient<IGeminiClient, GeminiClient>(client =>
@@ -130,20 +181,46 @@ namespace SmartSupport_AI.PL
 
             // Add services to the container.
             builder.Services.AddSignalR();
-            builder.Services.AddControllersWithViews();
+            builder.Services
+                .AddControllersWithViews(options => options.Filters.Add(new AutoValidateAntiforgeryTokenAttribute()))
+                .ConfigureApiBehaviorOptions(options =>
+                {
+                    // Same JSON error shape for validation failures as for every other API error.
+                    options.InvalidModelStateResponseFactory = context =>
+                    {
+                        var errors = context.ModelState.Values
+                            .SelectMany(v => v.Errors)
+                            .Select(e => string.IsNullOrWhiteSpace(e.ErrorMessage) ? "Invalid request." : e.ErrorMessage)
+                            .Distinct()
+                            .ToList();
+                        return new BadRequestObjectResult(new
+                        {
+                            success = false,
+                            message = errors.FirstOrDefault() ?? "Invalid request.",
+                            errors
+                        });
+                    };
+                });
 
             var app = builder.Build();
 
             using (var scope = app.Services.CreateScope())
             {
+                // Optional: apply EF Core migrations on startup (Database:AutoMigrate, on in Development).
+                if (app.Configuration.GetValue<bool>("Database:AutoMigrate"))
+                {
+                    var db = scope.ServiceProvider.GetRequiredService<SmartSupportDbContext>();
+                    await db.Database.MigrateAsync();
+                }
+
                 var roleManager = scope.ServiceProvider
                     .GetRequiredService<RoleManager<IdentityRole<int>>>();
 
                 string[] roles =
                 {
-                    "Customer",
-                    "SupportAgent",
-                    "Administrator"
+                    AppRoles.Customer,
+                    AppRoles.SupportAgent,
+                    AppRoles.Administrator
                 };
 
                 foreach (var role in roles)
@@ -153,6 +230,9 @@ namespace SmartSupport_AI.PL
                         await roleManager.CreateAsync(new IdentityRole<int>(role));
                     }
                 }
+
+                await DbSeeder.SeedAsync(scope.ServiceProvider, app.Configuration);
+                await StoreSeeder.SeedAsync(scope.ServiceProvider, app.Configuration);
             }
 
             // Configure the HTTP request pipeline.
@@ -161,6 +241,8 @@ namespace SmartSupport_AI.PL
                 app.UseExceptionHandler("/Home/Error");
             }
             app.UseRouting();
+
+            app.UseSession();
 
             app.UseAuthentication();
 

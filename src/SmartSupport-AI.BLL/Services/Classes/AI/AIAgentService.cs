@@ -402,7 +402,8 @@ namespace SmartSupport_AI.BLL.Services.Classes.AI
                         result = new JsonObject
                         {
                             ["status"] = check.StatusReturned,
-                            ["checked_at"] = check.CheckedAt
+                            ["checked_at"] = check.CheckedAt,
+                            ["tracking"] = check.TrackingSummary
                         };
                         break;
                     }
@@ -513,7 +514,7 @@ namespace SmartSupport_AI.BLL.Services.Classes.AI
         {
             var prompt = new StringBuilder();
 
-            prompt.AppendLine("You are SmartSupport AI, the customer support assistant of an online store.");
+            prompt.AppendLine("You are the customer support assistant of Bayt El-Ateeq, an online store in Egypt that sells antiques, handmade wooden frames, brass and copper pieces, lamps, ceramics and home decor. Prices are in Egyptian pounds (EGP). Payment is cash on delivery.");
             prompt.AppendLine("Rules:");
             prompt.AppendLine("- Answer only from the knowledge articles, the store policies and the tool results below. Never invent order details, prices or policies.");
             prompt.AppendLine("- Use check_order_status to answer questions about an order. Ask for the order number if it is missing.");

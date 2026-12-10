@@ -1,8 +1,50 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+@model HomeViewModel
+@inject Microsoft.AspNetCore.Hosting.IWebHostEnvironment Env
+@{
+    ViewData["Title"] = "";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
-</div>
+<section class="hero">
+  <div class="hero-text">
+    <span class="eyebrow">Handmade in Egypt</span>
+    <h1>Antiques &amp; wooden frames with a story</h1>
+    <p>Carved frames, brass coffee pots, glass lanterns and pharaonic keepsakes, made by craftsmen in Khan el-Khalili, Luxor and Damietta, delivered to your door and paid in cash on arrival.</p>
+    <div class="hero-actions">
+      <a class="btn" asp-controller="Shop" asp-action="Index">Shop the collection</a>
+      <a class="btn btn-ghost" asp-controller="Orders" asp-action="Track">Track my order</a>
+    </div>
+  </div>
+  <div class="hero-art">
+    <img src="@StoreFormat.Photo(Env, "lamps-cover", "lamps-1")" alt="" class="a1">
+    <img src="@StoreFormat.Photo(Env, "brass-cover", "brass-1")" alt="" class="a2">
+    <img src="@StoreFormat.Photo(Env, "decor-cover", "decor-1")" alt="" class="a3">
+  </div>
+</section>
+
+<section class="perks">
+  <div><strong>Handmade</strong><span>Crafted by Egyptian artisans</span></div>
+  <div><strong>Cash on delivery</strong><span>Pay when it reaches your door</span></div>
+  <div><strong>Track every step</strong><span>See exactly where your order is</span></div>
+  <div><strong>Chat support</strong><span>Our AI assistant and team are here</span></div>
+</section>
+
+<h2 class="section-title">Shop by collection</h2>
+<section class="tiles">
+  @foreach (var c in Model.Categories)
+  {
+    <a class="tile" asp-controller="Shop" asp-action="Index" asp-route-category="@c.Slug">
+      <img src="@StoreFormat.Photo(Env, c.Slug + "-cover", c.Slug + "-1")" alt="" loading="lazy">
+      <strong class="ar">@c.Name</strong>
+    </a>
+  }
+</section>
+
+<h2 class="section-title">Our favourites</h2>
+<section class="grid">
+  @foreach (var p in Model.Featured) { <partial name="_ProductCard" model="p" /> }
+</section>
+
+<h2 class="section-title">New arrivals</h2>
+<section class="grid">
+  @foreach (var p in Model.Newest) { <partial name="_ProductCard" model="p" /> }
+</section>
