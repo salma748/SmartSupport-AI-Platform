@@ -35,57 +35,57 @@
   <div class="announce">Free delivery on orders over EGP 3,000 &nbsp;·&nbsp; Cash on delivery all over Egypt</div>
 
   <header class="site-header">
-    <div class="container header-row">
-      <a class="brand" asp-controller="Home" asp-action="Index">
-        <span class="brand-logo">B</span>
-        <span><strong>Bayt El-Ateeq</strong><small lang="ar" dir="rtl">بيت العتيق</small></span>
-      </a>
+      <div class="container header-row">
+          <a class="brand" asp-controller="Home" asp-action="Index">
+              <span class="brand-logo">B</span>
+              <span><strong>Bayt El-Ateeq</strong><small lang="ar" dir="rtl">بيت العتيق</small></span>
+          </a>
 
-      <form class="search" asp-controller="Shop" asp-action="Index" method="get">
-        <input type="search" name="q" placeholder="Search frames, lanterns, brass..." value="@Context.Request.Query["q"]" aria-label="Search products">
-        <button type="submit" aria-label="Search">Search</button>
-      </form>
+          <form class="search" asp-controller="Shop" asp-action="Index" method="get">
+              <input type="search" name="q" placeholder="Search frames, lanterns, brass..." value="@Context.Request.Query["q"]" aria-label="Search products">
+              <button type="submit" aria-label="Search">Search</button>
+          </form>
 
-      <nav class="header-links">
-        @if (isCustomer)
+          <nav class="header-links">
+              @if (isCustomer)
         {
-          <a asp-controller="Orders" asp-action="Track">Track order</a>
-          <a asp-controller="Orders" asp-action="Index">My orders</a>
-          <a asp-controller="Customer" asp-action="Index">Support</a>
+              <a asp-controller="Orders" asp-action="Track">Track order</a>
+              <a asp-controller="Orders" asp-action="Index">My orders</a>
+              <a asp-controller="Customer" asp-action="Index">Support</a>
         }
-        @if (isAdmin)
+              @if (isAdmin)
         {
-          <a asp-controller="Manage" asp-action="Orders">Manage shop</a>
-          <a asp-controller="Admin" asp-action="Index">Dashboard</a>
+              <a asp-controller="Manage" asp-action="Orders">Manage shop</a>
+              <a asp-controller="Admin" asp-action="Index">Dashboard</a>
         }
-        @if (isAgent)
+              @if (isAgent)
         {
-          <a asp-controller="Agent" asp-action="Index">Agent desk</a>
+              <a asp-controller="Agent" asp-action="Index">Agent desk</a>
         }
-        @if (signedIn)
+              @if (signedIn)
         {
-          <a href="#" data-logout>Sign out</a>
+              <a href="#" data-logout>Sign out</a>
         }
         else
         {
-          <a asp-controller="Account" asp-action="SignIn">Sign in</a>
+              <a asp-controller="Account" asp-action="SignIn">Sign in</a>
         }
-        <a class="cart-link" asp-controller="Cart" asp-action="Index">Cart<span class="cart-count" hidden="@(cartCount == 0 ? "hidden" : null)">@cartCount</span></a>
-      </nav>
-    </div>
-
-    <div class="category-bar">
-        <div class="container">
-            @if (!isAdmin && !isAgent)
-{
-            <a class="cart-link" asp-controller="Cart" asp-action="Index">Cart<span class="cart-count" hidden="@(cartCount == 0 ? "hidden" : null)">@cartCount</span></a>
-}
-            @foreach (var c in categories)
+              @if (!isAdmin && !isAgent)
         {
-            <a asp-controller="Shop" asp-action="Index" asp-route-category="@c.Slug" lang="ar" dir="rtl" class="@(currentCategory == c.Slug ? "active" : "")">@c.Name</a>
+              <a class="cart-link" asp-controller="Cart" asp-action="Index">Cart<span class="cart-count" hidden="@(cartCount == 0 ? "hidden" : null)">@cartCount</span></a>
         }
-        </div>
-    </div>
+          </nav>
+      </div>
+
+      <div class="category-bar">
+          <div class="container">
+              <a asp-controller="Shop" asp-action="Index" class="@(string.IsNullOrEmpty(currentCategory) && ViewContext.RouteData.Values["controller"]?.ToString() == "Shop" ? "active" : "")">All pieces</a>
+              @foreach (var c in categories)
+        {
+              <a asp-controller="Shop" asp-action="Index" asp-route-category="@c.Slug" lang="ar" dir="rtl" class="@(currentCategory == c.Slug ? "active" : "")">@c.Name</a>
+        }
+          </div>
+      </div>
   </header>
 
   @if (TempData["Message"] is string message)

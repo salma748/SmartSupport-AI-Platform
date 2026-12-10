@@ -50,14 +50,15 @@
   </form>
 
   <aside class="panel summary">
-    <h3>Your order</h3>
-    @foreach (var line in Model.Cart.Lines)
+      <h3>Your order</h3>
+      @foreach (var line in Model.Cart.Lines)
     {
       <div class="row"><span class="ar" dir="auto">@line.Product.Name × @line.Quantity</span><strong>@StoreFormat.Money(line.LineTotal)</strong></div>
     }
-    <hr>
-    <div class="row"><span>Subtotal</span><strong>@StoreFormat.Money(Model.Cart.Subtotal)</strong></div>
-    <div class="row"><span>Delivery</span><strong>@(string.IsNullOrEmpty(Model.Form.Governorate) ? "" : Model.ShippingFee == 0 ? "Free" : StoreFormat.Money(Model.ShippingFee))</strong></div>
-    <div class="row total"><span>Total</span><strong>@StoreFormat.Money(Model.Cart.Subtotal + Model.ShippingFee)</strong></div>
+      <hr>
+      <div class="row"><span>Subtotal</span><strong>@StoreFormat.Money(Model.Cart.Subtotal)</strong></div>
+      <div class="row"><span>Delivery</span><strong>@(string.IsNullOrEmpty(Model.Form.Governorate) ? "" : Model.ShippingFee == 0 ? "Free" : StoreFormat.Money(Model.ShippingFee))</strong></div>
+      <div class="row total"><span>Total</span><strong>@StoreFormat.Money(Model.Cart.Subtotal + Model.ShippingFee)</strong></div>
+      <div class="row"><span>Delivery</span><strong>EGP 70</strong></div>
   </aside>
 </div>
