@@ -1,5 +1,6 @@
 using SmartSupport_AI.BLL.Constants;
 using SmartSupport_AI.BLL.DTOs.Orders;
+using SmartSupport_AI.BLL.Services.Classes.Store;
 using SmartSupport_AI.BLL.Services.Interfaces.Orders;
 using SmartSupport_AI.DAL.Entites;
 using SmartSupport_AI.DAL.Repositories.Interfaces.Conversations;
@@ -158,12 +159,58 @@ namespace SmartSupport_AI.BLL.Services.Classes.Orders
                 ChangedAt = DateTime.UtcNow
             };
 
+            await UpdateOrderForRefundAsync(refund, dto.NewStatus);
+
             refund.Status = dto.NewStatus;
 
             _historyRepository.Add(history);
             await _refundRepository.SaveChangesAsync();
 
             return MapToDto(refund);
+        }
+
+        // Approving a refund marks its order as Refunded. If that refund later fails and no other
+        // approved or completed refund remains, the order goes back to Delivered so it can be refunded again.
+        // Runs before the refund's own status is changed; everything is saved together by the caller.
+        private async Task UpdateOrderForRefundAsync(RefundRequest refund, string newRefundStatus)
+        {
+            if (newRefundStatus != RefundStatuses.Approved && newRefundStatus != RefundStatuses.Failed)
+            {
+                return;
+            }
+
+            var order = await _orderRepository.GetByIdAsync(refund.OrderId);
+
+            if (order == null)
+            {
+                return;
+            }
+
+            if (newRefundStatus == RefundStatuses.Approved)
+            {
+                if (order.OrderStatus == OrderStatuses.Refunded)
+                {
+                    return;
+                }
+
+                order.OrderStatus = OrderStatuses.Refunded;
+                order.TrackingEvents.Add(StoreService.BuildTrackingEvent(order, OrderStatuses.Refunded, DateTime.UtcNow, null));
+                return;
+            }
+
+            if (order.OrderStatus != OrderStatuses.Refunded)
+            {
+                return;
+            }
+
+            // The database still has this refund as Approved, so leave its own amount out.
+            var stillRefunded = await _refundRepository.GetTotalRefundedAmountAsync(
+                order.OrderId, new[] { RefundStatuses.Approved, RefundStatuses.Completed }) - refund.Amount;
+
+            if (stillRefunded <= 0)
+            {
+                order.OrderStatus = OrderStatuses.Delivered;
+            }
         }
 
         public async Task<RefundRequestDto?> GetRefundAsync(int refundId)

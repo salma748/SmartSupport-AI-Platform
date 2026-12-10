@@ -2,7 +2,7 @@
 @{
     ViewData["Title"] = "Manage orders";
     string? current = ViewBag.Status as string;
-    var statuses = new[] { OrderStatuses.Pending, OrderStatuses.Processing, OrderStatuses.Shipped, OrderStatuses.OutForDelivery, OrderStatuses.Delivered, OrderStatuses.Cancelled };
+    var statuses = new[] { OrderStatuses.Pending, OrderStatuses.Processing, OrderStatuses.Shipped, OrderStatuses.OutForDelivery, OrderStatuses.Delivered, OrderStatuses.Cancelled, OrderStatuses.Refunded };
 }
 
 <h1>Manage shop</h1>
