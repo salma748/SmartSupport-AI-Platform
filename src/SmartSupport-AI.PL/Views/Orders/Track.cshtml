@@ -4,17 +4,16 @@
 }
 
 <h1>Track your order</h1>
-<p class="muted">Enter your order number and the mobile number you used at checkout. Signed-in customers can also open <a asp-action="Index">My orders</a>.</p>
+<p class="muted">Enter your order number. You can also see all your orders in <a asp-action="Index">My orders</a>.</p>
 
 <form method="post" asp-action="Track" class="panel form inline-form">
   <label>Order number<input name="OrderNumber" value="@Model.OrderNumber" placeholder="BA-100001" required></label>
-  <label>Mobile number<input name="Phone" value="@Model.Phone" placeholder="01012345678" required></label>
   <button class="btn" type="submit">Track</button>
 </form>
 
 @if (Model.Searched && Model.Result == null)
 {
-  <div class="flash flash-error">We could not find an order with these details. Please check them and try again.</div>
+  <div class="flash flash-error">We could not find an order with this number on your account. Please check it and try again.</div>
 }
 @if (Model.Result != null)
 {

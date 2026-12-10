@@ -1,0 +1,219 @@
+using System.Collections;
+using System.Reflection;
+using System.Text.Json.Nodes;
+using Microsoft.Extensions.Logging.Abstractions;
+using Microsoft.Extensions.Options;
+using SmartSupport_AI.BLL.DTOs.AI;
+using SmartSupport_AI.BLL.DTOs.Conversations;
+using SmartSupport_AI.BLL.DTOs.Orders;
+using SmartSupport_AI.BLL.Services.Classes.AI;
+using SmartSupport_AI.BLL.Services.Interfaces.AI;
+using SmartSupport_AI.BLL.Services.Interfaces.Conversations;
+using SmartSupport_AI.BLL.Services.Interfaces.Orders;
+using SmartSupport_AI.BLL.Services.Interfaces.Tickets;
+using SmartSupport_AI.DAL.Entites;
+using SmartSupport_AI.DAL.Repositories.Interfaces.Conversations;
+using SmartSupport_AI.DAL.Repositories.Interfaces.KnowledgeBase;
+using SmartSupport_AI.DAL.Repositories.Interfaces.Orders;
+using Xunit;
+
+namespace SmartSupport_AI.Tests
+{
+    public class AIAgentListOrdersTests
+    {
+        private const int SignedInCustomerId = 7;
+        private const int ConversationId = 3;
+        private const int TriggerMessageId = 11;
+
+        [Fact]
+        public async Task List_my_orders_returns_only_the_signed_in_customers_newest_ten_orders()
+        {
+            var requestedCustomerIds = new List<int>();
+
+            // 12 orders, oldest first, so the tool has to sort and cut them.
+            var orders = Enumerable.Range(1, 12)
+                .Select(i => new OrderDto
+                {
+                    OrderId = i,
+                    CustomerId = SignedInCustomerId,
+                    OrderNumber = $"BA-{i:000}",
+                    OrderStatus = "Shipped",
+                    TotalAmount = 100 * i,
+                    PlacedAt = new DateTime(2026, 1, i, 0, 0, 0, DateTimeKind.Utc)
+                })
+                .ToList();
+
+            var orderService = Fake<IOrderService>.Create(new()
+            {
+                [nameof(IOrderService.GetOrdersByCustomerAsync)] = args =>
+                {
+                    var customerId = (int)args![0]!;
+                    requestedCustomerIds.Add(customerId);
+                    return Task.FromResult(customerId == SignedInCustomerId ? orders : new List<OrderDto>());
+                }
+            });
+
+            var gemini = new ScriptedGemini(
+                ModelTurn(new JsonObject { ["functionCall"] = new JsonObject { ["name"] = "list_my_orders", ["args"] = new JsonObject() } }),
+                ModelTurn(new JsonObject { ["text"] = """{"answer": "Which order do you mean?", "intent": "General", "confidence": 0.9, "escalate": false, "escalation_reason": "", "used_article_ids": []}""" }));
+
+            var reply = await CreateAgent(gemini, orderService).ReplyAsync(ConversationId, SignedInCustomerId, TriggerMessageId);
+
+            Assert.NotNull(reply);
+            Assert.Equal(new[] { SignedInCustomerId }, requestedCustomerIds);
+
+            // The tool is offered to Gemini.
+            var declared = gemini.Requests[0]["tools"]![0]!["functionDeclarations"]!.AsArray()
+                .Select(d => d!["name"]!.GetValue<string>());
+            Assert.Contains("list_my_orders", declared);
+
+            // What the tool sent back to Gemini in the second request.
+            var toolResponse = gemini.Requests[1]["contents"]!.AsArray()
+                .SelectMany(c => c!["parts"]!.AsArray())
+                .Select(p => p!["functionResponse"])
+                .Single(r => r != null)!;
+
+            Assert.Equal("list_my_orders", toolResponse["name"]!.GetValue<string>());
+            Assert.Equal(12, toolResponse["response"]!["total_orders"]!.GetValue<int>());
+
+            var listed = toolResponse["response"]!["orders"]!.AsArray()
+                .Select(o => o!["order_number"]!.GetValue<string>())
+                .ToList();
+
+            Assert.Equal(10, listed.Count);
+            Assert.Equal("BA-012", listed[0]);
+            Assert.Equal("BA-003", listed[^1]);
+        }
+
+        private static JsonObject ModelTurn(JsonObject part) => new()
+        {
+            ["candidates"] = new JsonArray(new JsonObject
+            {
+                ["content"] = new JsonObject { ["role"] = "model", ["parts"] = new JsonArray(part) }
+            })
+        };
+
+        private static AIAgentService CreateAgent(IGeminiClient gemini, IOrderService orderService)
+        {
+            var conversations = Fake<IConversationRepository>.Create(new()
+            {
+                ["GetByIdAsync"] = _ => Task.FromResult<Conversation?>(new Conversation
+                {
+                    ConversationId = ConversationId,
+                    CustomerId = SignedInCustomerId,
+                    ConfigId = 1,
+                    Status = "Active"
+                })
+            });
+
+            var configurations = Fake<IAIConfigurationRepository>.Create(new()
+            {
+                ["GetByIdAsync"] = _ => Task.FromResult<AIConfiguration?>(new AIConfiguration
+                {
+                    ConfigId = 1,
+                    ModelName = "test-model",
+                    MinConfidence = 0.5m,
+                    IsActive = true
+                })
+            });
+
+            var messages = Fake<IMessageService>.Create(new()
+            {
+                [nameof(IMessageService.GetRecentMessagesAsync)] = _ => Task.FromResult<List<MessageDto>?>(new List<MessageDto>
+                {
+                    new() { MessageId = TriggerMessageId, ConversationId = ConversationId, SequenceNo = 1, SenderType = "Customer", Content = "Where is my order?" }
+                }),
+                [nameof(IMessageService.SaveAIMessageAsync)] = args => Task.FromResult<MessageDto?>(new MessageDto
+                {
+                    MessageId = TriggerMessageId + 1,
+                    ConversationId = ConversationId,
+                    SequenceNo = 2,
+                    SenderType = "AI",
+                    Content = (string)args![1]!
+                })
+            });
+
+            return new AIAgentService(
+                gemini,
+                Options.Create(new GeminiOptions { ApiKey = "test-key" }),
+                NullLogger<AIAgentService>.Instance,
+                conversations,
+                configurations,
+                Fake<IIntentRepository>.Create(),
+                Fake<IKnowledgeArticleRepository>.Create(),
+                Fake<ISystemPolicyRepository>.Create(),
+                Fake<IAIResponseRepository>.Create(),
+                Fake<IResponseArticleRepository>.Create(),
+                Fake<IToolExecutionRepository>.Create(),
+                Fake<IOrderStatusCheckRepository>.Create(),
+                Fake<IRefundRequestRepository>.Create(),
+                messages,
+                orderService,
+                Fake<IRefundService>.Create(),
+                Fake<ITicketService>.Create());
+        }
+
+        private sealed class ScriptedGemini : IGeminiClient
+        {
+            private readonly Queue<JsonObject> _replies;
+            public List<JsonObject> Requests { get; } = new();
+
+            public ScriptedGemini(params JsonObject[] replies) => _replies = new Queue<JsonObject>(replies);
+
+            public Task<JsonObject> GenerateContentAsync(string model, JsonObject request, CancellationToken cancellationToken = default)
+            {
+                // The agent keeps adding to the same request object, so keep a snapshot of each call.
+                Requests.Add(request.DeepClone().AsObject());
+                return Task.FromResult(_replies.Dequeue());
+            }
+        }
+
+        // A stand-in for any interface: methods named in the handlers run them, every other method
+        // returns an empty value (completed task, empty list, null) so the agent's bookkeeping calls just work.
+        public class Fake<T> : DispatchProxy where T : class
+        {
+            private Dictionary<string, Func<object?[]?, object?>> _handlers = new();
+
+            public static T Create(Dictionary<string, Func<object?[]?, object?>>? handlers = null)
+            {
+                var proxy = DispatchProxy.Create<T, Fake<T>>();
+                ((Fake<T>)(object)proxy)._handlers = handlers ?? new();
+                return proxy;
+            }
+
+            protected override object? Invoke(MethodInfo? method, object?[]? args)
+            {
+                if (_handlers.TryGetValue(method!.Name, out var handler))
+                {
+                    return handler(args);
+                }
+
+                return EmptyValue(method.ReturnType);
+            }
+
+            private static object? EmptyValue(Type type)
+            {
+                if (type == typeof(void)) return null;
+                if (type == typeof(Task)) return Task.CompletedTask;
+
+                if (type.IsGenericType && type.GetGenericTypeDefinition() == typeof(Task<>))
+                {
+                    var inner = type.GetGenericArguments()[0];
+                    return typeof(Task).GetMethod(nameof(Task.FromResult))!
+                        .MakeGenericMethod(inner)
+                        .Invoke(null, new[] { EmptyValue(inner) });
+                }
+
+                if (type.IsValueType) return Activator.CreateInstance(type);
+
+                if (type.IsGenericType && typeof(IEnumerable).IsAssignableFrom(type))
+                {
+                    var list = Activator.CreateInstance(typeof(List<>).MakeGenericType(type.GetGenericArguments()[0]));
+                    return type.IsInstanceOfType(list) ? list : null;
+                }
+
+                return null;
+            }
+        }
+    }
+}

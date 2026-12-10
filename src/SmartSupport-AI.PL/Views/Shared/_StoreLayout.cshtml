@@ -47,9 +47,9 @@
       </form>
 
       <nav class="header-links">
-        <a asp-controller="Orders" asp-action="Track">Track order</a>
         @if (isCustomer)
         {
+          <a asp-controller="Orders" asp-action="Track">Track order</a>
           <a asp-controller="Orders" asp-action="Index">My orders</a>
           <a asp-controller="Customer" asp-action="Index">Support</a>
         }

@@ -183,15 +183,6 @@ namespace SmartSupport_AI.BLL.Services.Classes.Store
             return ToResult(order);
         }
 
-        // Guests can track with the order number + the phone number used at checkout.
-        public async Task<TrackingResult?> TrackByPhoneAsync(string orderNumber, string phone)
-        {
-            var order = await _db.Orders.AsNoTracking()
-                .Include(o => o.Items).Include(o => o.TrackingEvents)
-                .FirstOrDefaultAsync(o => o.OrderNumber == orderNumber.Trim() && o.ShippingPhone == phone.Trim());
-            return ToResult(order);
-        }
-
         public async Task CancelOrderAsync(string orderNumber, int customerId)
         {
             var order = await _db.Orders.Include(o => o.Items)

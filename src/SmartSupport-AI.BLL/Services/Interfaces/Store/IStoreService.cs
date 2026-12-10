@@ -20,9 +20,7 @@ namespace SmartSupport_AI.BLL.Services.Interfaces.Store
 
         // Orders & tracking
         Task<List<Order>> GetCustomerOrdersAsync(int customerId);
-        Task<TrackingResult?> GetCustomerOrderTrackingAsync(string orderNumber, int customerId);
-        Task<TrackingResult?> TrackByPhoneAsync(string orderNumber, string phone);
-        Task CancelOrderAsync(string orderNumber, int customerId);
+        Task<TrackingResult?> GetCustomerOrderTrackingAsync(string orderNumber, int customerId);        Task CancelOrderAsync(string orderNumber, int customerId);
 
         // Back office (administrator)
         Task<List<Order>> GetAllOrdersAsync(string? status);

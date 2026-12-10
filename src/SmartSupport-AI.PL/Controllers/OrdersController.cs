@@ -66,18 +66,23 @@ namespace SmartSupport_AI.PL.Controllers
             return RedirectToAction(nameof(Details), new { orderNumber });
         }
 
-        // Track an order without signing in: order number + the phone number used at checkout.
-        // Signed-in customers who open this page with their own order number go straight to the details page.
+        // Track one of my orders by its order number. Only the signed-in customer's own orders are found:
+        // anyone else's order number gives "not found", so order numbers cannot be used to look up other people's orders.
         [HttpGet]
+        [Authorize(Roles = AppRoles.Customer)]
         public IActionResult Track() => View(new TrackViewModel());
 
         [HttpPost]
+        [Authorize(Roles = AppRoles.Customer)]
         public async Task<IActionResult> Track(TrackViewModel model)
         {
+            var customerId = await GetCustomerIdAsync();
+            if (customerId == null) return Forbid();
+
             model.Searched = true;
-            if (!string.IsNullOrWhiteSpace(model.OrderNumber) && !string.IsNullOrWhiteSpace(model.Phone))
+            if (!string.IsNullOrWhiteSpace(model.OrderNumber))
             {
-                model.Result = await _store.TrackByPhoneAsync(model.OrderNumber, model.Phone);
+                model.Result = await _store.GetCustomerOrderTrackingAsync(model.OrderNumber, customerId.Value);
             }
             return View(model);
         }

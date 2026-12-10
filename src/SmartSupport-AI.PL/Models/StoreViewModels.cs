@@ -68,7 +68,6 @@ namespace SmartSupport_AI.PL.Models
     public class TrackViewModel
     {
         public string? OrderNumber { get; set; }
-        public string? Phone { get; set; }
         public TrackingResult? Result { get; set; }
         public bool Searched { get; set; }
     }

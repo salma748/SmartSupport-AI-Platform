@@ -7,7 +7,7 @@
 | Cart (kept in the session, works for guests) | `CartController`, `Infrastructure/CartSession.cs` |
 | Checkout (signed-in customer, cash on delivery, Egyptian governorates, phone validation) | `CheckoutController`, `Views/Checkout` |
 | My orders, order tracking page, cancel (Pending / Processing only; stock goes back) | `OrdersController`, `Views/Orders`, `Views/Shared/_Tracking.cshtml` |
-| Track without an account (order number + phone used at checkout) | `Orders/Track` |
+| Track one of my orders by order number (signed-in customers, own orders only) | `Orders/Track` |
 | Back office for the administrator (move an order to the next status with a location, edit price / stock / visibility) | `ManageController`, `Views/Manage` |
 | Chat API for the chat bubble | `Controllers/Api/StoreChatApiController.cs` (`GET/POST /api/store-chat`, `POST /api/store-chat/new`), `wwwroot/js/store.js` |
 | All shop logic (catalog, totals, order creation, stock, tracking events) | `BLL/Services/Classes/Store/StoreService.cs` |

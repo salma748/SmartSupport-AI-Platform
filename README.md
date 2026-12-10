@@ -7,7 +7,7 @@ The UI is English; all the shop data (products, customers, addresses, cities) is
 
 **Store features:** home page, collections, search / sort / paging, product page, session cart, checkout with Egyptian
 governorates (delivery 40 / 55 / 70 EGP, free from 3000), "My orders", order tracking (5-step progress bar + event
-history), tracking without an account (order number + phone), cancel an order, admin back office (move an order to the
+history), tracking one of your orders by order number (signed-in customers), cancel an order, admin back office (move an order to the
 next step, edit price / stock), and the chat API `/api/store-chat`. See `docs/ECOMMERCE_REPORT.md` for the details.
 
 Underneath is the SmartSupport platform: Identity cookie auth + JSON API + a Gemini-powered AI agent with human hand-off.
@@ -55,8 +55,8 @@ catalog (8 collections, 64 products) is created automatically even without `Seed
 ## Roles and what they can do
 | Role | Sign-in lands on | Features |
 |---|---|---|
-| Guest | `/` | browse, search, cart, track an order with order number + phone |
-| Customer (self-registers) | `/` (shop), `/Orders`, `/Customer` (support centre) | checkout, order tracking, cancel, AI chat bubble with human hand-off, refund requests, tickets, help articles |
+| Guest | `/` | browse, search, cart |
+| Customer (self-registers) | `/` (shop), `/Orders`, `/Customer` (support centre) | checkout, order tracking (also by order number on `/Orders/Track`), cancel, AI chat bubble with human hand-off, refund requests, tickets, help articles |
 | SupportAgent (seeded) | `/Agent` | ticket queue, take/resolve/close, read the conversation and reply, internal notes, customer lookup |
 | Administrator (seeded) | `/Admin`, `/Manage` | shop back office (move orders along, edit price / stock) and: overview, create/publish articles and categories, edit AI model/confidence, edit policies, approve/reject refunds, activity log |
 
