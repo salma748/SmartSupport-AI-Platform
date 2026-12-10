@@ -157,6 +157,7 @@ td{padding:12px 10px;border-bottom:1px solid #f0e6d3;vertical-align:middle}
 .st-out{background:#f5dfc4;color:#9a5a12}
 .st-delivered{background:#dcebd6;color:#3d6b37}
 .st-cancelled{background:#f4d9d3;color:#8a2f22}
+.st-refunded{background:#e3dcef;color:#5a4382}
 
 /* tracking */
 .steps{list-style:none;display:flex;padding:0;margin:26px 0 14px;position:relative}

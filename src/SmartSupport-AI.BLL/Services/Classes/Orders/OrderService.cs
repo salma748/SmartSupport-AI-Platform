@@ -66,7 +66,7 @@ namespace SmartSupport_AI.BLL.Services.Classes.Orders
             if (latest != null)
             {
                 result.TrackingSummary = $"{latest.Title} - {latest.Location} ({latest.CreatedAt:dd MMM yyyy})";
-                if (order.EstimatedDelivery.HasValue && order.OrderStatus != "Delivered" && order.OrderStatus != "Cancelled")
+                if (order.EstimatedDelivery.HasValue && order.OrderStatus != "Delivered" && order.OrderStatus != "Cancelled" && order.OrderStatus != "Refunded")
                 {
                     result.TrackingSummary += $". Estimated delivery: {order.EstimatedDelivery.Value:dd MMM yyyy}";
                 }

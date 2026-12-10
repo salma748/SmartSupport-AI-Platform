@@ -145,7 +145,7 @@ document.addEventListener("DOMContentLoaded", () => {
       case "out for delivery": return "status-shipped";
       case "in progress": return "status-pending";
       case "shipped": return "status-shipped";
-      case "resolved": case "closed": case "delivered": case "published": case "completed": return "status-done";
+      case "resolved": case "closed": case "delivered": case "refunded": case "published": case "completed": return "status-done";
       default: return "status-pending";
     }
   }

@@ -49,6 +49,7 @@ namespace SmartSupport_AI.PL.Infrastructure
             OrderStatuses.Shipped => 2,
             OrderStatuses.OutForDelivery => 3,
             OrderStatuses.Delivered => 4,
+            OrderStatuses.Refunded => 4,
             _ => -1
         };
 
@@ -61,6 +62,7 @@ namespace SmartSupport_AI.PL.Infrastructure
             OrderStatuses.OutForDelivery => "st-out",
             OrderStatuses.Delivered => "st-delivered",
             OrderStatuses.Cancelled => "st-cancelled",
+            OrderStatuses.Refunded => "st-refunded",
             _ => "st-pending"
         };
     }

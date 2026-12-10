@@ -8,5 +8,7 @@ namespace SmartSupport_AI.BLL.Constants
         public const string OutForDelivery = "Out for Delivery";
         public const string Delivered = "Delivered";
         public const string Cancelled = "Cancelled";
+        // Set automatically when an admin approves a refund for the order; never chosen by hand.
+        public const string Refunded = "Refunded";
     }
 }

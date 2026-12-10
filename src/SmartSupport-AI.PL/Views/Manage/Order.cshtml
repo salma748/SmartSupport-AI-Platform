@@ -2,7 +2,7 @@
 @{
     var order = Model.Order;
     ViewData["Title"] = "Order " + order.OrderNumber;
-    var closed = order.OrderStatus == OrderStatuses.Delivered || order.OrderStatus == OrderStatuses.Cancelled;
+    var closed = order.OrderStatus == OrderStatuses.Delivered || order.OrderStatus == OrderStatuses.Cancelled || order.OrderStatus == OrderStatuses.Refunded;
     var statuses = new[] { OrderStatuses.Processing, OrderStatuses.Shipped, OrderStatuses.OutForDelivery, OrderStatuses.Delivered, OrderStatuses.Cancelled };
 }
 

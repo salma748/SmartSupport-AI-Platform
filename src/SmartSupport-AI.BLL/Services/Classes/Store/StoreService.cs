@@ -224,7 +224,8 @@ namespace SmartSupport_AI.BLL.Services.Classes.Store
             if (!AllStatuses.Contains(newStatus))
                 throw new ArgumentException("Unknown status.");
 
-            if (order.OrderStatus == OrderStatuses.Delivered || order.OrderStatus == OrderStatuses.Cancelled)
+            if (order.OrderStatus == OrderStatuses.Delivered || order.OrderStatus == OrderStatuses.Cancelled
+                || order.OrderStatus == OrderStatuses.Refunded)
                 throw new InvalidOperationException($"A {order.OrderStatus.ToLower()} order can no longer be changed.");
 
             await ChangeStatusAsync(order, newStatus, location);
@@ -392,6 +393,7 @@ namespace SmartSupport_AI.BLL.Services.Classes.Store
                 OrderStatuses.Shipped => ("Shipped - handed to the courier", "مركز الفرز - القاهرة"),
                 OrderStatuses.OutForDelivery => ("Out for delivery - the courier is on the way to you", order.City),
                 OrderStatuses.Delivered => ("Delivered - enjoy your piece!", order.City),
+                OrderStatuses.Refunded => ("Refund approved - your money is on its way back", "بيت العتيق أونلاين"),
                 _ => ("Order cancelled", "بيت العتيق أونلاين")
             };
 

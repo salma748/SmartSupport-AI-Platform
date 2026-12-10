@@ -4,6 +4,7 @@
     var order = Model.Order;
     var cancelled = order.OrderStatus == OrderStatuses.Cancelled;
     var current = StoreFormat.StepIndex(order.OrderStatus);
+    var finished = order.OrderStatus == OrderStatuses.Delivered || order.OrderStatus == OrderStatuses.Refunded;
 }
 <section class="panel">
   <div class="panel-head">
@@ -23,10 +24,14 @@
     <ol class="steps">
       @for (var i = 0; i < StoreFormat.Steps.Length; i++)
       {
-        <li class="@(i < current ? "done" : i == current ? "current" : "")"><span class="dot">@(i < current || (i == current && order.OrderStatus == OrderStatuses.Delivered) ? "✓" : (i + 1).ToString())</span><span class="step-name">@StoreFormat.Steps[i]</span></li>
+        <li class="@(i < current ? "done" : i == current ? "current" : "")"><span class="dot">@(i < current || (i == current && finished) ? "✓" : (i + 1).ToString())</span><span class="step-name">@StoreFormat.Steps[i]</span></li>
       }
     </ol>
-    @if (order.OrderStatus != OrderStatuses.Delivered && order.EstimatedDelivery.HasValue)
+    @if (order.OrderStatus == OrderStatuses.Refunded)
+    {
+      <div class="flash flash-ok">A refund was approved for this order.</div>
+    }
+    @if (!finished && order.EstimatedDelivery.HasValue)
     {
       <p class="eta">Estimated delivery: <strong>@StoreFormat.Date(order.EstimatedDelivery.Value)</strong></p>
     }
