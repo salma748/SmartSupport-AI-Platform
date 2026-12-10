@@ -1,0 +1,64 @@
+@model CheckoutViewModel
+@{
+    ViewData["Title"] = "Checkout";
+}
+
+<h1>Checkout</h1>
+
+@if (!string.IsNullOrEmpty(Model.Error))
+{
+  <div class="flash flash-error" role="alert">@Model.Error</div>
+}
+
+<div class="cart-layout">
+  <form method="post" asp-action="Place" class="panel form">
+    <h3>Delivery details</h3>
+
+    <label>Full name
+      <input name="FullName" value="@Model.Form.FullName" class="ar" dir="auto" autocomplete="name" required maxlength="200">
+      <span class="field-error">@Html.ValidationMessage("FullName")</span>
+    </label>
+    <label>Mobile number
+      <input name="Phone" value="@Model.Form.Phone" placeholder="01012345678" autocomplete="tel" required maxlength="30">
+      <span class="field-error">@Html.ValidationMessage("Phone")</span>
+    </label>
+    <div class="two">
+      <label>Governorate
+        <select name="Governorate" class="ar" dir="auto">
+          <option value="">Choose...</option>
+          @foreach (var g in EgyptData.Governorates)
+          {
+            <option value="@g" selected="@(Model.Form.Governorate == g)">@g</option>
+          }
+        </select>
+        <span class="field-error">@Html.ValidationMessage("Governorate")</span>
+      </label>
+      <label>City / district
+        <input name="City" value="@Model.Form.City" class="ar" dir="auto" placeholder="e.g. مدينة نصر" required maxlength="100">
+        <span class="field-error">@Html.ValidationMessage("City")</span>
+      </label>
+    </div>
+    <label>Street address
+      <textarea name="Address" rows="3" class="ar" dir="auto" placeholder="Street, building number, floor, apartment" required maxlength="500">@Model.Form.Address</textarea>
+      <span class="field-error">@Html.ValidationMessage("Address")</span>
+    </label>
+
+    <h3>Payment</h3>
+    <p class="payment">Cash on delivery. You pay the courier when the order arrives.</p>
+
+    <button class="btn" type="submit">Place order</button>
+  </form>
+
+  <aside class="panel summary">
+    <h3>Your order</h3>
+    @foreach (var line in Model.Cart.Lines)
+    {
+      <div class="row"><span class="ar" dir="auto">@line.Product.Name × @line.Quantity</span><strong>@StoreFormat.Money(line.LineTotal)</strong></div>
+    }
+    <hr>
+    <div class="row"><span>Subtotal</span><strong>@StoreFormat.Money(Model.Cart.Subtotal)</strong></div>
+    <div class="row"><span>Delivery</span><strong>@(string.IsNullOrEmpty(Model.Form.Governorate) ? "depends on governorate" : Model.ShippingFee == 0 ? "Free" : StoreFormat.Money(Model.ShippingFee))</strong></div>
+    <div class="row total"><span>Total</span><strong>@StoreFormat.Money(Model.Cart.Subtotal + Model.ShippingFee)</strong></div>
+    <p class="muted small">Delivery: EGP 40 Cairo &amp; Giza, EGP 55 Alexandria, EGP 70 elsewhere. Free over EGP 3,000.</p>
+  </aside>
+</div>

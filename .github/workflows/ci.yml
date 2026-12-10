@@ -1,0 +1,24 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Restore
+        run: dotnet restore src/SmartSupport-AI.PL/SmartSupport-AI.PL.csproj
+
+      - name: Build
+        run: dotnet build src/SmartSupport-AI.PL/SmartSupport-AI.PL.csproj --configuration Release --no-restore
+
+      - name: Test
+        run: dotnet test tests/SmartSupport-AI.Tests/SmartSupport-AI.Tests.csproj --configuration Release

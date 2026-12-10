@@ -1,0 +1,49 @@
+@* The order tracking panel: progress steps + the list of tracking events (newest first). *@
+@model TrackingResult
+@{
+    var order = Model.Order;
+    var cancelled = order.OrderStatus == OrderStatuses.Cancelled;
+    var current = StoreFormat.StepIndex(order.OrderStatus);
+}
+<section class="panel">
+  <div class="panel-head">
+    <div>
+      <h2>Order @order.OrderNumber</h2>
+      <p class="muted">Placed on @StoreFormat.DateTimeText(order.PlacedAt)</p>
+    </div>
+    <span class="pill @StoreFormat.StatusClass(order.OrderStatus)">@order.OrderStatus</span>
+  </div>
+
+  @if (cancelled)
+  {
+    <div class="flash flash-error">This order was cancelled.</div>
+  }
+  else
+  {
+    <ol class="steps">
+      @for (var i = 0; i < StoreFormat.Steps.Length; i++)
+      {
+        <li class="@(i < current ? "done" : i == current ? "current" : "")"><span class="dot">@(i < current || (i == current && order.OrderStatus == OrderStatuses.Delivered) ? "✓" : (i + 1).ToString())</span><span class="step-name">@StoreFormat.Steps[i]</span></li>
+      }
+    </ol>
+    @if (order.OrderStatus != OrderStatuses.Delivered && order.EstimatedDelivery.HasValue)
+    {
+      <p class="eta">Estimated delivery: <strong>@StoreFormat.Date(order.EstimatedDelivery.Value)</strong></p>
+    }
+  }
+
+  <h3>Tracking history</h3>
+  <ul class="timeline">
+    @foreach (var e in Model.Events)
+    {
+      <li>
+        <span class="timeline-dot @StoreFormat.StatusClass(e.Status)"></span>
+        <div>
+          <strong>@e.Title</strong>
+          <p class="ar muted">@e.Location</p>
+          <small class="muted">@StoreFormat.DateTimeText(e.CreatedAt)</small>
+        </div>
+      </li>
+    }
+  </ul>
+</section>

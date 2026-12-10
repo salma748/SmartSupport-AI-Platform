@@ -1,0 +1,50 @@
+@model TrackingResult
+@{
+    var order = Model.Order;
+    ViewData["Title"] = "Order " + order.OrderNumber;
+    var closed = order.OrderStatus == OrderStatuses.Delivered || order.OrderStatus == OrderStatuses.Cancelled;
+    var statuses = new[] { OrderStatuses.Processing, OrderStatuses.Shipped, OrderStatuses.OutForDelivery, OrderStatuses.Delivered, OrderStatuses.Cancelled };
+}
+
+<nav class="crumbs"><a asp-action="Orders">Orders</a> / @order.OrderNumber</nav>
+
+<div class="cart-layout">
+  <partial name="_Tracking" model="Model" />
+
+  <aside class="side">
+    <section class="panel">
+      <h3>Move this order</h3>
+      @if (closed)
+      {
+        <p class="muted">This order is @order.OrderStatus.ToLower(), so it can no longer be changed.</p>
+      }
+      else
+      {
+        <p class="muted">Each change adds a step to the tracking page the customer sees.</p>
+        <form method="post" asp-action="SetStatus" class="form">
+          <input type="hidden" name="id" value="@order.OrderId">
+          <label>New status
+            <select name="status">
+              @foreach (var s in statuses) { <option value="@s">@s</option> }
+            </select>
+          </label>
+          <label>Location (optional)
+            <input name="location" class="ar" dir="auto" placeholder="e.g. مركز التوزيع - طنطا" maxlength="200">
+          </label>
+          <button class="btn block" type="submit">Update tracking</button>
+        </form>
+      }
+    </section>
+
+    <section class="panel summary">
+      <h3>Customer</h3>
+      <p class="ar" dir="auto"><strong>@order.ShippingName</strong><br>@order.ShippingPhone<br>@order.Governorate - @order.City<br>@order.ShippingAddress</p>
+      <hr>
+      @foreach (var item in order.Items)
+      {
+        <div class="row"><span class="ar" dir="auto">@item.ProductName × @item.Quantity</span><strong>@StoreFormat.Money(item.UnitPrice * item.Quantity)</strong></div>
+      }
+      <div class="row total"><span>Total</span><strong>@StoreFormat.Money(order.TotalAmount)</strong></div>
+    </section>
+  </aside>
+</div>

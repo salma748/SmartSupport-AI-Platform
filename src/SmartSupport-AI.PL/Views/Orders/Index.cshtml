@@ -1,0 +1,32 @@
+@model List<Order>
+@{
+    ViewData["Title"] = "My orders";
+}
+
+<h1>My orders</h1>
+
+@if (Model.Count == 0)
+{
+  <div class="empty">You have no orders yet. <a asp-controller="Shop" asp-action="Index">Start shopping</a></div>
+}
+else
+{
+  <section class="panel table-wrap">
+    <table>
+      <thead><tr><th>Order</th><th>Placed</th><th>Items</th><th>Total</th><th>Status</th><th></th></tr></thead>
+      <tbody>
+        @foreach (var o in Model)
+        {
+          <tr>
+            <td><strong>@o.OrderNumber</strong></td>
+            <td>@StoreFormat.Date(o.PlacedAt)</td>
+            <td class="ar" dir="auto">@(o.Items.Count == 0 ? "-" : string.Join("، ", o.Items.Take(2).Select(i => i.ProductName)) + (o.Items.Count > 2 ? $" +{o.Items.Count - 2}" : ""))</td>
+            <td>@StoreFormat.Money(o.TotalAmount)</td>
+            <td><span class="pill @StoreFormat.StatusClass(o.OrderStatus)">@o.OrderStatus</span></td>
+            <td><a class="btn btn-small" asp-action="Details" asp-route-orderNumber="@o.OrderNumber">Track</a></td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </section>
+}

@@ -1,0 +1,57 @@
+@model ShopViewModel
+@{
+    var current = Model.Categories.FirstOrDefault(c => c.Slug == Model.Category);
+    ViewData["Title"] = current?.Name ?? "Shop";
+}
+
+<div class="shop-layout">
+  <aside class="filters">
+    <h3>Collections</h3>
+    <a asp-action="Index" class="@(current == null ? "active" : "")">All pieces</a>
+    @foreach (var c in Model.Categories)
+    {
+      <a asp-action="Index" asp-route-category="@c.Slug" class="ar @(current?.ProductCategoryId == c.ProductCategoryId ? "active" : "")">@c.Name</a>
+    }
+  </aside>
+
+  <section>
+    <div class="shop-head">
+      <div>
+        <h1 class="ar" dir="auto">@(current?.Name ?? "All pieces")</h1>
+        <p class="muted ar" dir="auto">@(current?.Description ?? "Everything in the workshop, newest first.")</p>
+      </div>
+      <form method="get" asp-action="Index" class="sort">
+        <input type="hidden" name="category" value="@Model.Category">
+        <input type="search" name="q" value="@Model.Search" placeholder="Search...">
+        <select name="sort" onchange="this.form.submit()">
+          <option value="" selected="@(string.IsNullOrEmpty(Model.Sort))">Newest</option>
+          <option value="price_asc" selected="@(Model.Sort == "price_asc")">Price: low to high</option>
+          <option value="price_desc" selected="@(Model.Sort == "price_desc")">Price: high to low</option>
+        </select>
+      </form>
+    </div>
+
+    <p class="muted">@Model.Result.TotalCount piece(s)@(string.IsNullOrWhiteSpace(Model.Search) ? "" : $" for \"{Model.Search}\"")</p>
+
+    @if (Model.Result.Products.Count == 0)
+    {
+      <div class="empty">Nothing matches your search. <a asp-action="Index">See all pieces</a></div>
+    }
+    else
+    {
+      <div class="grid grid-3">
+        @foreach (var p in Model.Result.Products) { <partial name="_ProductCard" model="p" /> }
+      </div>
+    }
+
+    @if (Model.Result.TotalPages > 1)
+    {
+      <nav class="pager">
+        @for (var i = 1; i <= Model.Result.TotalPages; i++)
+        {
+          <a asp-action="Index" asp-route-category="@Model.Category" asp-route-q="@Model.Search" asp-route-sort="@Model.Sort" asp-route-page="@i" class="@(i == Model.Result.Page ? "active" : "")">@i</a>
+        }
+      </nav>
+    }
+  </section>
+</div>

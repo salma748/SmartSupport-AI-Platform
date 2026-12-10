@@ -1,0 +1,23 @@
+@model Product
+<article class="card">
+  <a class="card-img" asp-controller="Shop" asp-action="Details" asp-route-id="@Model.ProductId">
+    <img src="@Model.ImageUrl" alt="@Model.Name" loading="lazy">
+    @if (Model.Stock == 0) { <span class="tag tag-out">Sold out</span> }
+    else if (Model.Stock <= 5) { <span class="tag tag-low">Only @Model.Stock left</span> }
+  </a>
+  <div class="card-body">
+    <a class="card-title ar" asp-controller="Shop" asp-action="Details" asp-route-id="@Model.ProductId">@Model.Name</a>
+    <p class="card-meta ar">@Model.Material · @Model.Origin</p>
+    <div class="card-foot">
+      <strong class="price">@StoreFormat.Money(Model.Price)</strong>
+      @if (Model.Stock > 0)
+      {
+        <form method="post" asp-controller="Cart" asp-action="Add">
+          <input type="hidden" name="productId" value="@Model.ProductId">
+          <input type="hidden" name="returnUrl" value="@(Context.Request.Path + Context.Request.QueryString)">
+          <button class="btn btn-small" type="submit">Add to cart</button>
+        </form>
+      }
+    </div>
+  </div>
+</article>

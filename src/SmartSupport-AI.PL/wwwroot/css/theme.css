@@ -1,0 +1,21 @@
+/* Bayt El-Ateeq - the ONE colour palette of the whole site (shop, account pages and support dashboards).
+   Change a colour here and it changes everywhere. Every other stylesheet only uses these variables. */
+:root{
+  /* neutrals: cream paper, sand, beige */
+  --cream:#faf5ec; --sand:#f1e6d3; --beige:#e3d0b0; --line:#e4d6bd; --white:#fffdf9;
+  /* brand: camel, brown, espresso, brass gold */
+  --camel:#b88a55; --brown:#7a4e2d; --brown-dark:#5e3a20; --espresso:#3b2a1e; --gold:#c9a34a;
+  /* text */
+  --ink:#3b2a1e; --muted:#8a7a68;
+  /* feedback colours (earthy, so they sit well on beige) */
+  --ok:#4f7a4a; --ok-soft:#e6efdd; --warn:#a86d18; --warn-soft:#faecc8; --bad:#a63d2f; --bad-soft:#f8e4df;
+  /* shape and motion */
+  --radius:14px; --shadow:0 6px 22px rgba(59,42,30,.08); --shadow-lg:0 18px 44px rgba(59,42,30,.16);
+  --ease:cubic-bezier(.22,.61,.36,1);
+
+  /* names used by the older support-centre stylesheet, mapped to the same palette */
+  --bg:var(--cream); --surface:var(--white); --text:var(--ink);
+  --blue:var(--brown); --blue-dark:var(--brown-dark); --blue-soft:var(--sand);
+  --purple:var(--camel); --purple-soft:#f3e8d6;
+  --green:var(--ok); --green-soft:var(--ok-soft); --amber:var(--warn); --amber-soft:var(--warn-soft);
+}
