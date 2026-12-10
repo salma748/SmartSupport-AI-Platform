@@ -59,7 +59,20 @@ namespace SmartSupport_AI.BLL.Services.Classes.Orders
             _checkRepository.Add(check);
             await _checkRepository.SaveChangesAsync();
 
-            return MapToDto(check);
+            var result = MapToDto(check);
+
+            // Tell the AI assistant where the parcel is right now (store orders only).
+            var latest = order.TrackingEvents.OrderByDescending(e => e.CreatedAt).FirstOrDefault();
+            if (latest != null)
+            {
+                result.TrackingSummary = $"{latest.Title} - {latest.Location} ({latest.CreatedAt:dd MMM yyyy})";
+                if (order.EstimatedDelivery.HasValue && order.OrderStatus != "Delivered" && order.OrderStatus != "Cancelled")
+                {
+                    result.TrackingSummary += $". Estimated delivery: {order.EstimatedDelivery.Value:dd MMM yyyy}";
+                }
+            }
+
+            return result;
         }
 
         public async Task<OrderDto?> GetCustomerOrderAsync(string orderNumber, int customerId)

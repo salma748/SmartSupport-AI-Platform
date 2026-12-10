@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600">
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ece0cb"/><stop offset="1" stop-color="#d4b98f"/></linearGradient>
+<radialGradient id="sh" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#3b2a1e" stop-opacity=".35"/><stop offset="1" stop-color="#3b2a1e" stop-opacity="0"/></radialGradient>
+<linearGradient id="shine" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".45"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".18"/></linearGradient>
+</defs>
+<rect width="600" height="600" fill="url(#bg)"/>
+<rect y="470" width="600" height="130" fill="#3b2a1e" opacity=".07"/>
+<ellipse cx="300" cy="500" rx="190" ry="26" fill="url(#sh)"/>
+
+<rect x="130" y="300" width="340" height="170" rx="8" fill="#a8793f"/>
+<rect x="130" y="300" width="340" height="170" rx="8" fill="url(#shine)"/>
+<path d="M120 300 L150 215 L450 215 L480 300 Z" fill="#a8793f"/>
+<path d="M120 300 L150 215 L450 215 L480 300 Z" fill="url(#shine)"/>
+<rect x="120" y="296" width="360" height="16" rx="4" fill="#3b2a1e" opacity=".35"/>
+<rect x="272" y="288" width="56" height="44" rx="6" fill="#faf2dd"/><circle cx="300" cy="314" r="7" fill="#a8793f"/>
+<g><polygon points="205,346 219,360 205,374 191,360" fill="#faf2dd"/><polygon points="253,346 267,360 253,374 239,360" fill="#faf2dd"/><polygon points="301,346 315,360 301,374 287,360" fill="#faf2dd"/><polygon points="349,346 363,360 349,374 335,360" fill="#faf2dd"/><polygon points="397,346 411,360 397,374 383,360" fill="#faf2dd"/></g>
+<g fill="none" stroke="#faf2dd" stroke-width="3"><rect x="160" y="236" width="280" height="46" rx="4"/></g>
+<g fill="#faf2dd"><circle cx="190" cy="259" r="6"/><circle cx="300" cy="259" r="6"/><circle cx="410" cy="259" r="6"/></g>
+
+</svg>

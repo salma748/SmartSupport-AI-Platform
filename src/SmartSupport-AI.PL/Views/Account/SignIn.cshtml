@@ -1,0 +1,26 @@
+@{
+    ViewData["Title"] = "Sign In | Bayt El-Ateeq Support";
+    ViewData["Description"] = "Sign In | Bayt El-Ateeq Support";
+    ViewData["BodyClass"] = "auth-page";
+}
+
+<main class="auth-card">
+  <a class="auth-brand" asp-controller="Home" asp-action="Index"><span class="brand-mark">B</span><span>Bayt El-Ateeq<span class="brand-ai"> Support</span></span></a>
+  <span class="eyebrow">WELCOME BACK</span>
+  <h1>Sign in to your account</h1>
+  <p class="subtitle">Enter your details to continue to your customer support space.</p>
+  <form class="auth-form" id="signin-form" method="post" asp-controller="Account" asp-action="SignIn" asp-antiforgery="false">
+    <label class="field-label" for="email">Email address</label>
+    <input id="email" name="email" type="email" placeholder="you&#64;example.com" autocomplete="username" required maxlength="255">
+    <label class="field-label" for="password">Password</label>
+    <input id="password" name="password" type="password" placeholder="Enter your password" autocomplete="current-password" required>
+    <div class="auth-options">
+      <label class="check-label"><input type="checkbox" name="rememberMe"> Remember me</label>
+      <a asp-controller="Account" asp-action="ForgotPassword">Forgot password?</a>
+    </div>
+    <button class="primary-btn" type="submit">Sign in <span aria-hidden="true">→</span></button>
+    <p class="auth-error" id="error" role="alert"></p>
+  </form>
+  <p class="auth-footer">Don't have an account? <a asp-controller="Account" asp-action="SignUp"><strong>Create account</strong></a></p>
+  <a class="back-link" asp-controller="Home" asp-action="Index">← Back to home</a>
+</main>

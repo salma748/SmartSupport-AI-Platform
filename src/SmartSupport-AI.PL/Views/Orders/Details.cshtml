@@ -1,0 +1,57 @@
+@model TrackingResult
+@{
+    var order = Model.Order;
+    ViewData["Title"] = "Order " + order.OrderNumber;
+    var canCancel = order.OrderStatus == OrderStatuses.Pending || order.OrderStatus == OrderStatuses.Processing;
+}
+
+<nav class="crumbs"><a asp-action="Index">My orders</a> / @order.OrderNumber</nav>
+
+<div class="cart-layout">
+  <partial name="_Tracking" model="Model" />
+
+  <aside class="side">
+    <section class="panel summary">
+      <h3>Items</h3>
+      @if (order.Items.Count == 0)
+      {
+        <p class="muted">No item details for this older order.</p>
+      }
+      @foreach (var item in order.Items)
+      {
+        <div class="row"><span class="ar" dir="auto">@item.ProductName × @item.Quantity</span><strong>@StoreFormat.Money(item.UnitPrice * item.Quantity)</strong></div>
+      }
+      <hr>
+      @if (order.Items.Count > 0)
+      {
+        <div class="row"><span>Delivery</span><strong>@(order.ShippingFee == 0 ? "Free" : StoreFormat.Money(order.ShippingFee))</strong></div>
+      }
+      <div class="row total"><span>Total</span><strong>@StoreFormat.Money(order.TotalAmount)</strong></div>
+      @if (!string.IsNullOrEmpty(order.PaymentMethod)) { <p class="muted small">@order.PaymentMethod</p> }
+    </section>
+
+    @if (!string.IsNullOrEmpty(order.ShippingAddress))
+    {
+      <section class="panel">
+        <h3>Delivery address</h3>
+        <p class="ar" dir="auto"><strong>@order.ShippingName</strong><br>@order.ShippingAddress<br>@order.Governorate<br>@order.ShippingPhone</p>
+      </section>
+    }
+
+    <section class="panel">
+      <h3>Need help?</h3>
+      <p class="muted">Ask our assistant about this order with the chat button, or open the support centre.</p>
+      @if (order.OrderStatus == OrderStatuses.Delivered)
+      {
+        <a class="btn btn-ghost block" asp-controller="Customer" asp-action="Index" asp-fragment="orders">Request a refund</a>
+      }
+      @if (canCancel)
+      {
+        <form method="post" asp-action="Cancel" onsubmit="return confirm('Cancel this order?');">
+          <input type="hidden" name="orderNumber" value="@order.OrderNumber">
+          <button class="btn btn-danger block" type="submit">Cancel this order</button>
+        </form>
+      }
+    </section>
+  </aside>
+</div>

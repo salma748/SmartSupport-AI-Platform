@@ -1,0 +1,46 @@
+@model List<Product>
+@{
+    ViewData["Title"] = "Products & stock";
+}
+
+<h1>Manage shop</h1>
+<nav class="tabs">
+  <a asp-action="Orders">Orders</a>
+  <a class="active" asp-action="Products">Products &amp; stock</a>
+  <a asp-controller="Admin" asp-action="Index">Support dashboard</a>
+</nav>
+
+<section class="panel table-wrap">
+  <table>
+    <thead><tr><th></th><th>Product</th><th>Price (EGP)</th><th>Stock</th><th>Active</th><th>Featured</th><th></th><th>New photo</th></tr></thead>
+    <tbody>
+      @foreach (var p in Model)
+      {
+        var price = p.Price.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture);
+        <tr>
+          <td><img class="thumb" src="@p.ImageUrl" alt=""></td>
+          <td class="ar" dir="auto"><strong>@p.Name</strong><br><small class="muted">@p.Category.Name</small></td>
+          <td><input form="p@(p.ProductId)" name="Price" type="number" step="0.01" min="1" value="@price" class="num"></td>
+          <td><input form="p@(p.ProductId)" name="Stock" type="number" min="0" value="@p.Stock" class="num"></td>
+          <td><input form="p@(p.ProductId)" name="IsActive" type="checkbox" value="true" checked="@p.IsActive"></td>
+          <td><input form="p@(p.ProductId)" name="IsFeatured" type="checkbox" value="true" checked="@p.IsFeatured"></td>
+          <td><input form="p@(p.ProductId)" type="hidden" name="ProductId" value="@p.ProductId"><button form="p@(p.ProductId)" class="btn btn-small" type="submit">Save</button></td>
+          <td>
+            <div class="upload">
+              <input form="u@(p.ProductId)" type="file" name="photo" accept="image/png,image/jpeg,image/webp">
+              <button form="u@(p.ProductId)" class="btn btn-small btn-ghost" type="submit">Upload</button>
+            </div>
+          </td>
+        </tr>
+      }
+    </tbody>
+  </table>
+  @* One small form per product; the inputs in the table are attached to it with the form="..." attribute. *@
+  @foreach (var p in Model)
+  {
+    <form method="post" asp-action="SaveProduct" id="p@(p.ProductId)"></form>
+    <form method="post" enctype="multipart/form-data" asp-action="SaveProductImage" id="u@(p.ProductId)">
+      <input type="hidden" name="productId" value="@p.ProductId">
+    </form>
+  }
+</section>

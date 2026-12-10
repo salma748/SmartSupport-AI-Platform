@@ -1,0 +1,145 @@
+@using Microsoft.AspNetCore.Antiforgery
+@using SmartSupport_AI.BLL.Services.Interfaces.Store
+@inject IAntiforgery Antiforgery
+@inject IStoreService Store
+@{
+    var title = ViewData["Title"] as string;
+    var pageTitle = string.IsNullOrEmpty(title) ? "Bayt El-Ateeq | Antiques & Wooden Frames" : title + " | Bayt El-Ateeq";
+    var csrfToken = Antiforgery.GetAndStoreTokens(Context).RequestToken;
+    var categories = await Store.GetCategoriesAsync();
+    var cartCount = CartSession.Count(Context.Session);
+    var signedIn = User.Identity?.IsAuthenticated == true;
+    var isCustomer = User.IsInRole(AppRoles.Customer);
+    var isAdmin = User.IsInRole(AppRoles.Administrator);
+    var isAgent = User.IsInRole(AppRoles.SupportAgent);
+    var currentCategory = Context.Request.Query["category"].ToString();
+    var routes = new Dictionary<string, string?>
+    {
+        ["ADMIN"] = Url.Action("Index", "Admin"),
+        ["AGENT"] = Url.Action("Index", "Agent"),
+        ["CUSTOMER"] = Url.Action("Index", "Home")
+    };
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Bayt El-Ateeq - handmade wooden frames, brass, lanterns and antiques from Egypt, delivered to your door.">
+  <meta name="csrf-token" content="@csrfToken">
+  <title>@pageTitle</title>
+  <link rel="stylesheet" href="~/css/theme.css" asp-append-version="true">
+  <link rel="stylesheet" href="~/css/store.css" asp-append-version="true">
+</head>
+<body class="store">
+  <div class="announce">Free delivery on orders over EGP 3,000 &nbsp;·&nbsp; Cash on delivery all over Egypt</div>
+
+  <header class="site-header">
+    <div class="container header-row">
+      <a class="brand" asp-controller="Home" asp-action="Index">
+        <span class="brand-logo">B</span>
+        <span><strong>Bayt El-Ateeq</strong><small lang="ar" dir="rtl">بيت العتيق</small></span>
+      </a>
+
+      <form class="search" asp-controller="Shop" asp-action="Index" method="get">
+        <input type="search" name="q" placeholder="Search frames, lanterns, brass..." value="@Context.Request.Query["q"]" aria-label="Search products">
+        <button type="submit" aria-label="Search">Search</button>
+      </form>
+
+      <nav class="header-links">
+        @if (isCustomer)
+        {
+          <a asp-controller="Orders" asp-action="Track">Track order</a>
+          <a asp-controller="Orders" asp-action="Index">My orders</a>
+          <a asp-controller="Customer" asp-action="Index">Support</a>
+        }
+        @if (isAdmin)
+        {
+          <a asp-controller="Manage" asp-action="Orders">Manage shop</a>
+          <a asp-controller="Admin" asp-action="Index">Dashboard</a>
+        }
+        @if (isAgent)
+        {
+          <a asp-controller="Agent" asp-action="Index">Agent desk</a>
+        }
+        @if (signedIn)
+        {
+          <a href="#" data-logout>Sign out</a>
+        }
+        else
+        {
+          <a asp-controller="Account" asp-action="SignIn">Sign in</a>
+        }
+        <a class="cart-link" asp-controller="Cart" asp-action="Index">Cart<span class="cart-count" hidden="@(cartCount == 0 ? "hidden" : null)">@cartCount</span></a>
+      </nav>
+    </div>
+
+    <div class="category-bar">
+      <div class="container">
+        <a asp-controller="Shop" asp-action="Index" class="@(string.IsNullOrEmpty(currentCategory) && ViewContext.RouteData.Values["controller"]?.ToString() == "Shop" ? "active" : "")">All pieces</a>
+        @foreach (var c in categories)
+        {
+          <a asp-controller="Shop" asp-action="Index" asp-route-category="@c.Slug" lang="ar" dir="rtl" class="@(currentCategory == c.Slug ? "active" : "")">@c.Name</a>
+        }
+      </div>
+    </div>
+  </header>
+
+  @if (TempData["Message"] is string message)
+  {
+    <div class="container"><div class="flash flash-ok" role="status">@message</div></div>
+  }
+  @if (TempData["Error"] is string error)
+  {
+    <div class="container"><div class="flash flash-error" role="alert">@error</div></div>
+  }
+
+  <main class="container page">
+    @RenderBody()
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div>
+        <h4>Bayt El-Ateeq</h4>
+        <p>Handmade wooden frames, brass, lanterns and antiques from the workshops of Cairo, Luxor and Damietta.</p>
+      </div>
+      <div>
+        <h4>Help</h4>
+        <p><a asp-controller="Orders" asp-action="Track">Track an order</a></p>
+        <p><a asp-controller="Customer" asp-action="Index">Support centre</a></p>
+        <p>Cash on delivery · Free shipping from EGP 3,000</p>
+      </div>
+      <div>
+        <h4>Visit us</h4>
+        <p lang="ar" dir="rtl">ورشة بيت العتيق، المقطم، القاهرة</p>
+        <p lang="ar" dir="rtl">خان الخليلي، الحسين، القاهرة</p>
+      </div>
+    </div>
+    <div class="container footer-bottom">© 2026 Bayt El-Ateeq. A demo store built on the SmartSupport AI platform.</div>
+  </footer>
+
+  <div class="chat-widget" id="chat-widget" data-signed-in="@(isCustomer ? "true" : "false")" data-sign-in-url="@Url.Action("SignIn", "Account")" hidden="@(isAdmin || isAgent ? "hidden" : null)">
+    <section class="chat-panel" id="chat-panel" hidden aria-label="Chat with our assistant">
+      <header><div><strong>Bayt El-Ateeq assistant</strong><small>Ask about products, delivery or your order</small></div><span><button type="button" id="chat-new" title="Start a new conversation">New</button><button type="button" id="chat-close" aria-label="Close chat">×</button></span></header>
+      <div class="chat-messages" id="chat-messages"></div>
+      <div class="chat-suggestions" id="chat-suggestions">
+        <button type="button">Where is my order?</button>
+        <button type="button">How much is delivery?</button>
+        <button type="button">Can I cancel an order?</button>
+        <button type="button">I want to talk to a person</button>
+      </div>
+      <form id="chat-form" autocomplete="off">
+        <input id="chat-input" type="text" maxlength="1000" placeholder="Type your message..." required>
+        <button type="submit">Send</button>
+      </form>
+    </section>
+    <button class="chat-fab" id="chat-fab" type="button" aria-label="Open chat">Chat with us</button>
+  </div>
+
+  <script>window.APP_RUNTIME = @Json.Serialize(new { apiBaseUrl = Url.Content("~/api"), routes, signInUrl = Url.Action("SignIn", "Account") });</script>
+  <script src="~/js/config.js" asp-append-version="true"></script>
+  <script src="~/js/api.js" asp-append-version="true"></script>
+  <script src="~/js/store.js" asp-append-version="true"></script>
+</body>
+</html>

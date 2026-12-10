@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Identity;
 using SmartSupport_AI.BLL.Services.Interfaces.Authentication;
 using SmartSupport_AI.BLL.DTOs.Authentication;
 using SmartSupport_AI.DAL.Entites;
@@ -98,7 +98,7 @@ namespace SmartSupport_AI.BLL.Services.Classes.Authentication
             var signInResult = await _signInManager.PasswordSignInAsync(
                 user,
                 dto.Password,
-                isPersistent: false,
+                isPersistent: dto.RememberMe,
                 lockoutOnFailure: false);
 
             if (!signInResult.Succeeded)

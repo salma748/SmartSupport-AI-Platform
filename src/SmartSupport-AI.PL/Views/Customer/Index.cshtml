@@ -1,0 +1,55 @@
+@{
+    ViewData["Title"] = "Customer Portal | Bayt El-Ateeq Support";
+    ViewData["DataPage"] = "customer";
+}
+
+  <header class="topbar">
+    <a class="brand" asp-controller="Home" asp-action="Index"><span class="brand-mark">B</span><span>Bayt El-Ateeq<span class="brand-ai"> Support</span></span></a>
+    <div class="topbar-right"><a class="button secondary" asp-controller="Shop" asp-action="Index">← Back to shop</a><div class="avatar" id="user-avatar"></div></div>
+  </header>
+  <div class="app-shell">
+  <aside class="sidebar">
+      <p class="side-label">MENU</p>
+      <a class="nav-link active" href="#overview" data-section="overview">⌂ <span>Overview</span></a>
+      <a class="nav-link" href="#chat" data-section="chat">▤ <span>Messages</span><b class="nav-count" id="nav-chat-count" hidden></b></a>
+      <a class="nav-link" href="#orders" data-section="orders">▣ <span>My orders</span></a>
+      <a class="nav-link" href="#tickets" data-section="tickets">◷ <span>Support tickets</span></a>
+      <a class="nav-link" href="#knowledge" data-section="knowledge">◇ <span>Help center</span></a>
+      <div class="sidebar-bottom"><a class="nav-link" href="#" data-logout>↪ <span>Sign out</span></a></div>
+    </aside>
+  <main class="main-content">
+  <section class="page-section active" id="overview">
+        <div class="page-heading"><div><span class="eyebrow">CUSTOMER SPACE</span><h1 id="greeting">Welcome</h1><p class="muted">Here’s a quick look at your support activity.</p></div><button class="button primary" data-open-section="chat">＋ Start a conversation</button></div>
+        <div class="stats-grid">
+  <article class="stat-card"><span class="stat-icon blue">▣</span><span class="stat-label">Total orders</span><strong id="stat-orders">…</strong><small class="muted">Across your account</small></article>
+  <article class="stat-card"><span class="stat-icon purple">▤</span><span class="stat-label">Open conversations</span><strong id="stat-open">…</strong><small class="muted">We’re here to help</small></article>
+  <article class="stat-card"><span class="stat-icon green">✓</span><span class="stat-label">Resolved requests</span><strong id="stat-resolved">…</strong><small class="muted">All caught up</small></article>
+        </div>
+        <div class="content-grid">
+  <article class="panel"><div class="panel-heading"><div><h2>Recent conversations</h2><p class="muted">Your latest support activity</p></div><button class="text-button" data-open-section="chat">View all</button></div><div id="recent-conversations"><p class="empty-state">Loading…</p></div>
+          </article>
+  <article class="panel"><div class="panel-heading"><div><h2>Need a hand?</h2><p class="muted">Find the right support, quickly.</p></div></div><a class="help-tile" href="#chat" data-open-section="chat"><span class="tile-icon purple">✦</span><span><strong>Chat with AI assistant</strong><small>Get quick answers anytime</small></span><span class="tile-arrow">→</span></a><a class="help-tile" href="#knowledge" data-open-section="knowledge"><span class="tile-icon blue">◇</span><span><strong>Browse help articles</strong><small>Explore helpful guides</small></span><span class="tile-arrow">→</span></a></article>
+        </div>
+  <article class="panel order-preview"><div class="panel-heading"><div><h2>Recent order</h2><p class="muted">A quick update on your latest purchase</p></div><button class="text-button" data-open-section="orders">All orders</button></div><div id="recent-order"><p class="empty-state">Loading…</p></div></article>
+      </section>
+  <section class="page-section" id="chat">
+        <div class="page-heading"><div><span class="eyebrow">WE’RE LISTENING</span><h1>Your conversations</h1><p class="muted">Ask a question or continue where you left off.</p></div></div>
+        <div class="chat-layout">
+  <aside class="panel chat-list"><div class="panel-heading"><h2>Messages</h2><span class="status status-open" id="chat-active-count">0 active</span></div><button class="button primary" type="button" id="new-conversation" style="width:100%;margin-bottom:8px">＋ New conversation</button><div id="chat-list"><p class="empty-state">Loading…</p></div></aside>
+  <section class="panel chat-window"><div class="chat-window-head"><div class="chat-avatar ai-avatar">✦</div><div class="row-main"><strong id="chat-title">AI Support Assistant</strong><small class="online-dot" id="chat-subtitle">● Select or start a conversation</small></div><button class="text-button" type="button" id="close-conversation" hidden>End conversation</button></div><div class="messages" id="messages"><p class="empty-state">Start a new conversation or pick one from the list.</p></div><form class="chat-composer" id="chat-form"><input id="message-input" type="text" placeholder="Type your message..." autocomplete="off" maxlength="4000" required disabled><button class="button primary" type="submit" disabled>Send ↑</button></form></section>
+        </div>
+      </section>
+  <section class="page-section" id="orders"><div class="page-heading"><div><span class="eyebrow">YOUR PURCHASES</span><h1>My orders</h1><p class="muted">Track your orders and find help when you need it.</p></div></div>
+  <article class="panel"><div class="table-wrap"><table>
+  <thead>
+  <tr><th>ORDER</th><th>DATE</th><th>AMOUNT</th><th>STATUS</th><th></th></tr></thead>
+  <tbody id="orders-body"><tr id="orders-placeholder"><td colspan="5"><p class="empty-state">Loading…</p></td></tr></tbody></table></div></article><article class="panel form-panel" id="refund-panel" hidden><h2>Request a refund</h2><form id="refund-form"><label>Order<input id="refund-order" readonly></label><label>Amount<input id="refund-amount" type="number" min="0.01" step="0.01" required></label><label>Reason<input id="refund-reason" maxlength="1000" required placeholder="Tell us what went wrong"></label><p class="auth-error" id="refund-error" role="alert"></p><div class="form-actions"><button class="button primary" type="submit">Send request</button> <button class="text-button" type="button" id="refund-cancel">Cancel</button></div></form></article></section>
+  <section class="page-section" id="tickets"><div class="page-heading"><div><span class="eyebrow">FOLLOW YOUR REQUESTS</span><h1>Support tickets</h1><p class="muted">Keep track of issues that need a little more attention.</p></div></div>
+  <article class="panel"><div id="tickets-list"><p class="empty-state">Loading…</p></div></article><article class="panel"><div class="panel-heading"><div><h2>Refund requests</h2><p class="muted">Status of the refunds you asked for</p></div></div><div id="refunds-list"><p class="empty-state">Loading…</p></div></article></section>
+  <section class="page-section" id="knowledge"><div class="page-heading"><div><span class="eyebrow">HELP CENTER</span><h1>How can we help?</h1><p class="muted">Browse simple answers to common questions.</p></div></div><div class="search-box"><span>⌕</span><input id="article-search" placeholder="Search help articles..."></div><div class="article-grid" id="article-grid"><p class="empty-state">Loading…</p></div><article class="panel" id="article-detail" hidden><button class="text-button" type="button" id="article-back">← Back to articles</button><h2 id="article-title"></h2><div id="article-content" style="white-space:pre-wrap"></div></article></section>
+  <footer class="footer">© 2026 Bayt El-Ateeq Support, powered by SmartSupport AI </footer>
+    </main>
+  </div>
+  <nav class="mobile-nav"><a href="#overview" data-section="overview">⌂<small>Home</small></a><a href="#chat" data-section="chat">▤<small>Chat</small></a><a href="#orders" data-section="orders">▣<small>Orders</small></a><a href="#tickets" data-section="tickets">◷<small>Tickets</small></a></nav>
+  <partial name="_Toast" />
+  

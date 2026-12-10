@@ -22,6 +22,14 @@ namespace SmartSupport_AI.DAL.Configurations
 
             builder.Property(e => e.PlacedAt).IsRequired();
 
+            builder.Property(e => e.ShippingName).IsRequired().HasMaxLength(200);
+            builder.Property(e => e.ShippingPhone).IsRequired().HasMaxLength(30);
+            builder.Property(e => e.Governorate).IsRequired().HasMaxLength(100);
+            builder.Property(e => e.City).IsRequired().HasMaxLength(100);
+            builder.Property(e => e.ShippingAddress).IsRequired().HasMaxLength(500);
+            builder.Property(e => e.PaymentMethod).IsRequired().HasMaxLength(50);
+            builder.Property(e => e.ShippingFee).HasPrecision(18, 2);
+
             builder.HasMany(e => e.StatusChecks)
                 .WithOne(e => e.Order)
                 .HasForeignKey(e => e.OrderId)

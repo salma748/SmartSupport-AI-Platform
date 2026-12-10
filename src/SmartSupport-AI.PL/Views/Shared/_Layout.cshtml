@@ -1,50 +1,44 @@
-﻿<!DOCTYPE html>
+@using Microsoft.AspNetCore.Antiforgery
+@inject IAntiforgery Antiforgery
+@{
+    // Per-page values are set by each view through ViewData so every page keeps its own <title>,
+    // meta description, <body> class and data-page attribute exactly as in the original HTML files.
+    var title = ViewData["Title"] as string ?? "Bayt El-Ateeq Support";
+    var description = ViewData["Description"] as string;
+    var bodyClass = ViewData["BodyClass"] as string;
+    var dataPage = ViewData["DataPage"] as string;
+
+    // Routes for role-based redirection after sign in (keys match AppRoles.ToClientRole).
+    var routes = new Dictionary<string, string?>
+    {
+        ["ADMIN"] = Url.Action("Index", "Admin"),
+        ["AGENT"] = Url.Action("Index", "Agent"),
+        ["CUSTOMER"] = Url.Action("Index", "Home")  // customers land on the shop; the support centre is at /Customer
+    };
+    var signInUrl = Url.Action("SignIn", "Account");
+    var csrfToken = Antiforgery.GetAndStoreTokens(Context).RequestToken;
+    // Same-origin API: the browser sends the HTTP-only auth cookie automatically.
+    var apiBaseUrl = Url.Content("~/api");
+}
+<!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - SmartSupport_AI.PL</title>
-    <script type="importmap"></script>
-    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
-    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/SmartSupport_AI.PL.styles.css" asp-append-version="true" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  @if (!string.IsNullOrEmpty(description))
+  {
+  <meta name="description" content="@description">
+  }
+  <meta name="csrf-token" content="@csrfToken">
+  <title>@title</title>
+  <link rel="stylesheet" href="~/css/theme.css" asp-append-version="true">
+  <link rel="stylesheet" href="~/css/styles.css" asp-append-version="true">
 </head>
-<body>
-    <header>
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
-            <div class="container-fluid">
-                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">SmartSupport_AI.PL</a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
-                        aria-expanded="false" aria-label="Toggle navigation">
-                    <span class="navbar-toggler-icon"></span>
-                </button>
-                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
-                    <ul class="navbar-nav flex-grow-1">
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
-                        </li>
-                    </ul>
-                </div>
-            </div>
-        </nav>
-    </header>
-    <div class="container">
-        <main role="main" class="pb-3">
-            @RenderBody()
-        </main>
-    </div>
-
-    <footer class="border-top footer text-muted">
-        <div class="container">
-            &copy; 2026 - SmartSupport_AI.PL - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
-        </div>
-    </footer>
-    <script src="~/lib/jquery/dist/jquery.min.js"></script>
-    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="~/js/site.js" asp-append-version="true"></script>
-    @await RenderSectionAsync("Scripts", required: false)
+<body class="@bodyClass" data-page="@dataPage">
+@RenderBody()
+  <script>window.APP_RUNTIME = @Json.Serialize(new { apiBaseUrl, routes, signInUrl });</script>
+  <script src="~/js/config.js" asp-append-version="true"></script>
+  <script src="~/js/api.js" asp-append-version="true"></script>
+  <script src="~/js/app.js" asp-append-version="true"></script>
 </body>
 </html>

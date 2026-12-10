@@ -1,0 +1,55 @@
+@model ProductDetailsViewModel
+@{
+    var p = Model.Product;
+    ViewData["Title"] = p.Name;
+    var maxQty = Math.Min(p.Stock, CartSession.MaxPerItem);
+}
+
+<nav class="crumbs"><a asp-controller="Home" asp-action="Index">Home</a> / <a asp-action="Index">Shop</a> / <a class="ar" asp-action="Index" asp-route-category="@p.Category.Slug">@p.Category.Name</a></nav>
+
+<section class="product">
+  <div class="product-img"><img src="@p.ImageUrl" alt="@p.Name"></div>
+  <div class="product-info">
+    <h1 class="ar" dir="auto">@p.Name</h1>
+    <p class="price big">@StoreFormat.Money(p.Price)</p>
+    <p class="ar desc" dir="auto">@p.Description</p>
+
+    <dl class="facts">
+      <div><dt>Material</dt><dd class="ar">@p.Material</dd></div>
+      <div><dt>Made in</dt><dd class="ar">@p.Origin</dd></div>
+      <div><dt>Collection</dt><dd class="ar">@p.Category.Name</dd></div>
+      <div><dt>Availability</dt><dd>@(p.Stock == 0 ? "Sold out" : p.Stock <= 5 ? $"Only {p.Stock} left" : "In stock")</dd></div>
+    </dl>
+
+    @if (p.Stock > 0)
+    {
+      <form method="post" asp-controller="Cart" asp-action="Add" class="buy">
+        <input type="hidden" name="productId" value="@p.ProductId">
+        <label>Quantity
+          <select name="quantity">
+            @for (var i = 1; i <= maxQty; i++) { <option value="@i">@i</option> }
+          </select>
+        </label>
+        <button class="btn" type="submit">Add to cart</button>
+      </form>
+    }
+    else
+    {
+      <p class="flash flash-error">This piece is sold out right now. Ask our assistant when it will be back.</p>
+    }
+
+    <ul class="assure">
+      <li>Cash on delivery all over Egypt</li>
+      <li>Delivery in 2-5 days, free over EGP 3,000</li>
+      <li>Track your order step by step</li>
+    </ul>
+  </div>
+</section>
+
+@if (Model.Related.Count > 0)
+{
+  <h2 class="section-title">More from this collection</h2>
+  <section class="grid">
+    @foreach (var r in Model.Related) { <partial name="_ProductCard" model="r" /> }
+  </section>
+}

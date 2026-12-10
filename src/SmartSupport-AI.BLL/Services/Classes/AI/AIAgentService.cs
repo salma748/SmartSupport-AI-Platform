@@ -29,6 +29,7 @@ namespace SmartSupport_AI.BLL.Services.Classes.AI
         private const int HistoryLength = 20;
         private const int MaxToolRounds = 5;
         private const int MaxArticles = 3;
+        private const int MaxListedOrders = 10;
         private const string PublishedStatus = "Published";
         private const string FallbackIntentName = "General";
 
@@ -342,6 +343,10 @@ namespace SmartSupport_AI.BLL.Services.Classes.AI
                   {
                     "functionDeclarations": [
                       {
+                        "name": "list_my_orders",
+                        "description": "List the customer's own most recent orders (newest first) with their order number, status, total and date. Use it when the customer asks about an order without giving an order number."
+                      },
+                      {
                         "name": "check_order_status",
                         "description": "Look up the current status of one of the customer's own orders.",
                         "parameters": {
@@ -389,6 +394,31 @@ namespace SmartSupport_AI.BLL.Services.Classes.AI
             {
                 switch (name)
                 {
+                    case "list_my_orders":
+                    {
+                        // customerId is the signed-in customer: the model cannot ask for anyone else's orders.
+                        var orders = await _orderService.GetOrdersByCustomerAsync(customerId);
+
+                        var recent = new JsonArray();
+                        foreach (var order in orders.OrderByDescending(o => o.PlacedAt).Take(MaxListedOrders))
+                        {
+                            recent.Add(new JsonObject
+                            {
+                                ["order_number"] = order.OrderNumber,
+                                ["status"] = order.OrderStatus,
+                                ["total"] = order.TotalAmount,
+                                ["placed_at"] = order.PlacedAt
+                            });
+                        }
+
+                        result = new JsonObject
+                        {
+                            ["total_orders"] = orders.Count,
+                            ["orders"] = recent
+                        };
+                        break;
+                    }
+
                     case "check_order_status":
                     {
                         var check = await _orderService.CheckOrderStatusAsync(new CheckOrderStatusDto
@@ -402,7 +432,8 @@ namespace SmartSupport_AI.BLL.Services.Classes.AI
                         result = new JsonObject
                         {
                             ["status"] = check.StatusReturned,
-                            ["checked_at"] = check.CheckedAt
+                            ["checked_at"] = check.CheckedAt,
+                            ["tracking"] = check.TrackingSummary
                         };
                         break;
                     }
@@ -513,10 +544,11 @@ namespace SmartSupport_AI.BLL.Services.Classes.AI
         {
             var prompt = new StringBuilder();
 
-            prompt.AppendLine("You are SmartSupport AI, the customer support assistant of an online store.");
+            prompt.AppendLine("You are the customer support assistant of Bayt El-Ateeq, an online store in Egypt that sells antiques, handmade wooden frames, brass and copper pieces, lamps, ceramics and home decor. Prices are in Egyptian pounds (EGP). Payment is cash on delivery.");
             prompt.AppendLine("Rules:");
             prompt.AppendLine("- Answer only from the knowledge articles, the store policies and the tool results below. Never invent order details, prices or policies.");
-            prompt.AppendLine("- Use check_order_status to answer questions about an order. Ask for the order number if it is missing.");
+            prompt.AppendLine("- Use check_order_status to answer questions about an order.");
+            prompt.AppendLine("- If the customer asks about an order without giving its number, call list_my_orders first. If they have exactly one order, check that one directly. If they have several, ask which one they mean and list the order numbers with their status. If they have none, tell them you could not find any orders on their account.");
             prompt.AppendLine("- Before calling request_refund, repeat the order number, amount and reason and wait until the customer clearly confirms.");
             prompt.AppendLine("- If you cannot help, the customer is upset, or they ask for a human, set \"escalate\" to true.");
             prompt.AppendLine("- Reply in the customer's language, briefly and politely.");

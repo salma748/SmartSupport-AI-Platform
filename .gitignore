@@ -97,3 +97,4 @@ PublishScripts/
 *.publishsettings
 *.[Pp]ublish.xml
 
+src/SmartSupport-AI.PL/App_Data/

@@ -20,6 +20,7 @@ namespace SmartSupport_AI.DAL.Repositories.Classes.Orders
         public async Task<Order?> GetCustomerOrderAsync(string orderNumber, int customerId)
         {
             return await _context.Orders
+                .Include(o => o.TrackingEvents)
                 .FirstOrDefaultAsync(o => o.OrderNumber == orderNumber && o.CustomerId == customerId);
         }
 

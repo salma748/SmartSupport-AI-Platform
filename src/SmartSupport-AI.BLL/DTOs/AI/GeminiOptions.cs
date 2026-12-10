@@ -6,6 +6,6 @@ namespace SmartSupport_AI.BLL.DTOs.AI
         public string ApiKey { get; set; } = string.Empty;
 
         // Used when the active AIConfiguration has no ModelName.
-        public string DefaultModel { get; set; } = "gemini-3.8-flash";
+        public string DefaultModel { get; set; } = "gemini-3.5-flash-lite";
     }
 }

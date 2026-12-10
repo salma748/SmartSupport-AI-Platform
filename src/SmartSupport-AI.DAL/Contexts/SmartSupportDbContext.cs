@@ -33,6 +33,10 @@ namespace SmartSupport_AI.DAL.Contexts
         public DbSet<OrderStatusCheck> OrderStatusChecks { get; set; } = null!;
         public DbSet<RefundRequest> RefundRequests { get; set; } = null!;
         public DbSet<RefundStatusHistory> RefundStatusHistories { get; set; } = null!;
+        public DbSet<ProductCategory> ProductCategories { get; set; } = null!;
+        public DbSet<Product> Products { get; set; } = null!;
+        public DbSet<OrderItem> OrderItems { get; set; } = null!;
+        public DbSet<OrderTrackingEvent> OrderTrackingEvents { get; set; } = null!;
 
         protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
         {
