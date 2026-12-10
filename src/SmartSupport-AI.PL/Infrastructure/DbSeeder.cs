@@ -70,7 +70,7 @@ namespace SmartSupport_AI.PL.Infrastructure
                 {
                     CreatedBy = firstAdmin.AdminId,
                     VersionNumber = "1.0",
-                    ModelName = configuration["Gemini:DefaultModel"] ?? "gemini-3.8-flash",
+                    ModelName = configuration["Gemini:DefaultModel"] ?? "gemini-3.5-flash-lite",
                     MinConfidence = 0.75m,
                     IsActive = true,
                     CreatedAt = DateTime.UtcNow
