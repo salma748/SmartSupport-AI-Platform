@@ -8,6 +8,7 @@ using SmartSupport_AI.BLL.DTOs.Tickets;
 using SmartSupport_AI.BLL.Services.Interfaces.AI;
 using SmartSupport_AI.BLL.Services.Interfaces.Conversations;
 using SmartSupport_AI.BLL.Services.Interfaces.Orders;
+using SmartSupport_AI.BLL.Services.Interfaces.Store;
 using SmartSupport_AI.BLL.Services.Interfaces.Tickets;
 using SmartSupport_AI.DAL.Entites;
 using SmartSupport_AI.DAL.Repositories.Interfaces.Conversations;
@@ -64,6 +65,7 @@ namespace SmartSupport_AI.BLL.Services.Classes.AI
         private readonly IOrderService _orderService;
         private readonly IRefundService _refundService;
         private readonly ITicketService _ticketService;
+        private readonly IStoreService _storeService;
 
         public AIAgentService(
             IGeminiClient geminiClient,
@@ -82,7 +84,8 @@ namespace SmartSupport_AI.BLL.Services.Classes.AI
             IMessageService messageService,
             IOrderService orderService,
             IRefundService refundService,
-            ITicketService ticketService)
+            ITicketService ticketService,
+            IStoreService storeService)
         {
             _geminiClient = geminiClient;
             _options = options.Value;
@@ -101,6 +104,7 @@ namespace SmartSupport_AI.BLL.Services.Classes.AI
             _orderService = orderService;
             _refundService = refundService;
             _ticketService = ticketService;
+            _storeService = storeService;
         }
 
         public async Task<AIAgentReplyDto?> ReplyAsync(int conversationId, int customerId, int triggerMessageId, CancellationToken cancellationToken = default)
@@ -133,7 +137,7 @@ namespace SmartSupport_AI.BLL.Services.Classes.AI
             var policies = await _policyRepository.GetAllAsync();
             var articles = await RetrieveArticlesAsync(trigger.Content);
 
-            var systemPrompt = BuildSystemPrompt(intents, policies, articles);
+            var systemPrompt = BuildSystemPrompt(intents, policies, articles, trigger.Content);
             var toolCalls = new List<ToolCallRecord>();
 
             AgentDecision decision;
@@ -375,6 +379,17 @@ namespace SmartSupport_AI.BLL.Services.Classes.AI
                           },
                           "required": ["order_number", "amount", "reason"]
                         }
+                      },
+                      {
+                        "name": "cancel_order",
+                        "description": "Cancel one of the customer's own orders. Only Pending or Processing orders can be cancelled. Only call this after the customer has explicitly confirmed the order number they want to cancel.",
+                        "parameters": {
+                          "type": "object",
+                          "properties": {
+                            "order_number": { "type": "string", "description": "The order number to cancel." }
+                          },
+                          "required": ["order_number"]
+                        }
                       }
                     ]
                   }
@@ -383,6 +398,17 @@ namespace SmartSupport_AI.BLL.Services.Classes.AI
         }
 
         // ---------------------------------------------------------------- Tools
+
+        private static string CannotCancelReason(string status) => status switch
+        {
+            OrderStatuses.Shipped or OrderStatuses.OutForDelivery =>
+                "This order has already been shipped, so it can no longer be cancelled. Once it is delivered the customer can ask for a refund.",
+            OrderStatuses.Delivered =>
+                "This order was already delivered, so it cannot be cancelled. The customer can ask for a refund instead.",
+            OrderStatuses.Cancelled => "This order is already cancelled.",
+            OrderStatuses.Refunded => "A refund was already approved for this order, so it cannot be cancelled.",
+            _ => $"An order with status '{status}' cannot be cancelled."
+        };
 
         // Delivered (received), cancelled and refunded orders are hidden from list_my_orders unless asked for.
         private static bool IsClosedOrder(string? status) =>
@@ -479,6 +505,38 @@ namespace SmartSupport_AI.BLL.Services.Classes.AI
                         break;
                     }
 
+                    case "cancel_order":
+                    {
+                        var orderNumber = GetString(args, "order_number");
+
+                        // Same lookup as the store's Cancel button: only the signed-in customer's own order.
+                        var tracking = await _storeService.GetCustomerOrderTrackingAsync(orderNumber, customerId)
+                            ?? throw new KeyNotFoundException($"Order {orderNumber} was not found on this customer's account.");
+
+                        var current = tracking.Order.OrderStatus;
+                        if (current != OrderStatuses.Pending && current != OrderStatuses.Processing)
+                        {
+                            status = "Failed";
+                            result = new JsonObject
+                            {
+                                ["order_number"] = tracking.Order.OrderNumber,
+                                ["status"] = current,
+                                ["error"] = CannotCancelReason(current)
+                            };
+                            break;
+                        }
+
+                        await _storeService.CancelOrderAsync(orderNumber, customerId);
+
+                        result = new JsonObject
+                        {
+                            ["order_number"] = tracking.Order.OrderNumber,
+                            ["status"] = OrderStatuses.Cancelled,
+                            ["note"] = "The order is cancelled and its items went back to stock. The store has already posted a short cancellation notice in this chat, so just confirm briefly."
+                        };
+                        break;
+                    }
+
                     default:
                         status = "Failed";
                         result = new JsonObject { ["error"] = $"Unknown tool '{name}'." };
@@ -557,10 +615,17 @@ namespace SmartSupport_AI.BLL.Services.Classes.AI
                 .ToList();
         }
 
+        // True when the text has any letter from the Arabic Unicode blocks.
+        private static bool ContainsArabicLetters(string? text) =>
+            !string.IsNullOrEmpty(text) && text.Any(c =>
+                (c >= '\u0600' && c <= '\u06FF') || (c >= '\u0750' && c <= '\u077F')
+                || (c >= '\uFB50' && c <= '\uFDFF') || (c >= '\uFE70' && c <= '\uFEFF'));
+
         private static string BuildSystemPrompt(
             List<Intent> intents,
             List<SystemPolicy> policies,
-            List<RetrievedArticle> articles)
+            List<RetrievedArticle> articles,
+            string customerMessage)
         {
             var prompt = new StringBuilder();
 
@@ -572,8 +637,13 @@ namespace SmartSupport_AI.BLL.Services.Classes.AI
             prompt.AppendLine("- Delivered (received), Cancelled and Refunded orders are closed. Do not list or mention them unless the customer asks about past, delivered, received, cancelled or refunded orders; only then call list_my_orders with include_closed set to true. If the customer has no active orders but has closed ones, say they have no active orders and offer to show their past orders.");
             prompt.AppendLine("- When the customer wants a refund but gives no order number, call list_my_orders with include_closed set to true, because only delivered orders can be refunded. A Refunded order already had its refund approved and cannot be refunded again.");
             prompt.AppendLine("- Before calling request_refund, repeat the order number, amount and reason and wait until the customer clearly confirms.");
+            prompt.AppendLine("- You can cancel orders yourself with cancel_order; do not hand a cancellation over to a human. Only Pending or Processing orders can be cancelled. If the customer wants to cancel but gives no order number, call list_my_orders and ask which order they mean. Before calling cancel_order, repeat the order number and wait until the customer clearly confirms. If cancel_order fails, explain the reason it gives and, for a delivered order, offer a refund instead.");
             prompt.AppendLine("- If you cannot help, the customer is upset, or they ask for a human, set \"escalate\" to true.");
-            prompt.AppendLine("- Reply in the customer's language, briefly and politely.");
+            prompt.AppendLine("- Reply briefly and politely, always in the same language and script as the customer's latest message. Arabic place names, addresses or tracking text in tool results do not change the reply language: keep them as they are inside a reply in the customer's language.");
+            // Store data (locations, names) is Arabic, which can pull the model into Arabic; pin the language to the customer's own text.
+            prompt.AppendLine(ContainsArabicLetters(customerMessage)
+                ? "- The customer's latest message is written in Arabic script, so reply in Arabic."
+                : "- The customer's latest message is NOT written in Arabic script, so do not reply in Arabic script; use the customer's language (English unless they clearly wrote in another language).");
             prompt.AppendLine();
 
             prompt.AppendLine("Store policies:");

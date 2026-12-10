@@ -10,6 +10,7 @@ using SmartSupport_AI.BLL.Services.Classes.AI;
 using SmartSupport_AI.BLL.Services.Interfaces.AI;
 using SmartSupport_AI.BLL.Services.Interfaces.Conversations;
 using SmartSupport_AI.BLL.Services.Interfaces.Orders;
+using SmartSupport_AI.BLL.Services.Interfaces.Store;
 using SmartSupport_AI.BLL.Services.Interfaces.Tickets;
 using SmartSupport_AI.DAL.Entites;
 using SmartSupport_AI.DAL.Repositories.Interfaces.Conversations;
@@ -21,9 +22,9 @@ namespace SmartSupport_AI.Tests
 {
     public class AIAgentListOrdersTests
     {
-        private const int SignedInCustomerId = 7;
-        private const int ConversationId = 3;
-        private const int TriggerMessageId = 11;
+        internal const int SignedInCustomerId = 7;
+        internal const int ConversationId = 3;
+        internal const int TriggerMessageId = 11;
 
         [Fact]
         public async Task List_my_orders_returns_only_the_signed_in_customers_newest_ten_orders()
@@ -109,6 +110,20 @@ namespace SmartSupport_AI.Tests
             Assert.True(response["includes_closed"]!.GetValue<bool>());
         }
 
+        [Theory]
+        [InlineData("I want to cancel my order", "NOT written in Arabic script")]
+        [InlineData("عايز ألغي الأوردر", "written in Arabic script, so reply in Arabic")]
+        public async Task System_prompt_pins_the_reply_language_to_the_customers_message(string customerText, string expected)
+        {
+            var gemini = new ScriptedGemini(
+                ModelTurn(new JsonObject { ["text"] = """{"answer": "OK", "intent": "General", "confidence": 0.9, "escalate": false, "escalation_reason": "", "used_article_ids": []}""" }));
+
+            await CreateAgent(gemini, Fake<IOrderService>.Create(), customerText).ReplyAsync(ConversationId, SignedInCustomerId, TriggerMessageId);
+
+            var systemPrompt = gemini.Requests[0]["systemInstruction"]!["parts"]![0]!["text"]!.GetValue<string>();
+            Assert.Contains(expected, systemPrompt);
+        }
+
         private static List<OrderDto> MixedOrders()
         {
             var statuses = new[] { "Pending", "Delivered", "Cancelled", "Out for Delivery" };
@@ -149,7 +164,7 @@ namespace SmartSupport_AI.Tests
                 .Single(r => r != null)!["response"]!;
         }
 
-        private static JsonObject ModelTurn(JsonObject part) => new()
+        internal static JsonObject ModelTurn(JsonObject part) => new()
         {
             ["candidates"] = new JsonArray(new JsonObject
             {
@@ -157,7 +172,7 @@ namespace SmartSupport_AI.Tests
             })
         };
 
-        private static AIAgentService CreateAgent(IGeminiClient gemini, IOrderService orderService)
+        internal static AIAgentService CreateAgent(IGeminiClient gemini, IOrderService orderService, string customerText = "Where is my order?", IStoreService? storeService = null)
         {
             var conversations = Fake<IConversationRepository>.Create(new()
             {
@@ -185,7 +200,7 @@ namespace SmartSupport_AI.Tests
             {
                 [nameof(IMessageService.GetRecentMessagesAsync)] = _ => Task.FromResult<List<MessageDto>?>(new List<MessageDto>
                 {
-                    new() { MessageId = TriggerMessageId, ConversationId = ConversationId, SequenceNo = 1, SenderType = "Customer", Content = "Where is my order?" }
+                    new() { MessageId = TriggerMessageId, ConversationId = ConversationId, SequenceNo = 1, SenderType = "Customer", Content = customerText }
                 }),
                 [nameof(IMessageService.SaveAIMessageAsync)] = args => Task.FromResult<MessageDto?>(new MessageDto
                 {
@@ -214,10 +229,11 @@ namespace SmartSupport_AI.Tests
                 messages,
                 orderService,
                 Fake<IRefundService>.Create(),
-                Fake<ITicketService>.Create());
+                Fake<ITicketService>.Create(),
+                storeService ?? Fake<IStoreService>.Create());
         }
 
-        private sealed class ScriptedGemini : IGeminiClient
+        internal sealed class ScriptedGemini : IGeminiClient
         {
             private readonly Queue<JsonObject> _replies;
             public List<JsonObject> Requests { get; } = new();
