@@ -344,7 +344,13 @@ namespace SmartSupport_AI.BLL.Services.Classes.AI
                     "functionDeclarations": [
                       {
                         "name": "list_my_orders",
-                        "description": "List the customer's own most recent orders (newest first) with their order number, status, total and date. Use it when the customer asks about an order without giving an order number."
+                        "description": "List the customer's own most recent orders (newest first) with their order number, status, total and date. Use it when the customer asks about an order without giving an order number. By default only active orders are listed; Delivered and Cancelled orders are left out and only counted in closed_orders.",
+                        "parameters": {
+                          "type": "object",
+                          "properties": {
+                            "include_closed": { "type": "boolean", "description": "Set to true only when the customer asks about past, delivered, received or cancelled orders, or wants a refund. Leave it out otherwise." }
+                          }
+                        }
                       },
                       {
                         "name": "check_order_status",
@@ -378,6 +384,11 @@ namespace SmartSupport_AI.BLL.Services.Classes.AI
 
         // ---------------------------------------------------------------- Tools
 
+        // Delivered (received) and cancelled orders are hidden from list_my_orders unless asked for.
+        private static bool IsClosedOrder(string? status) =>
+            string.Equals(status, OrderStatuses.Delivered, StringComparison.OrdinalIgnoreCase)
+            || string.Equals(status, OrderStatuses.Cancelled, StringComparison.OrdinalIgnoreCase);
+
         private async Task<JsonObject> ExecuteToolAsync(
             string name,
             JsonObject args,
@@ -398,9 +409,14 @@ namespace SmartSupport_AI.BLL.Services.Classes.AI
                     {
                         // customerId is the signed-in customer: the model cannot ask for anyone else's orders.
                         var orders = await _orderService.GetOrdersByCustomerAsync(customerId);
+                        var includeClosed = args["include_closed"] is JsonValue flag
+                                            && flag.TryGetValue<bool>(out var include) && include;
+
+                        var activeCount = orders.Count(o => !IsClosedOrder(o.OrderStatus));
+                        var listable = includeClosed ? orders : orders.Where(o => !IsClosedOrder(o.OrderStatus));
 
                         var recent = new JsonArray();
-                        foreach (var order in orders.OrderByDescending(o => o.PlacedAt).Take(MaxListedOrders))
+                        foreach (var order in listable.OrderByDescending(o => o.PlacedAt).Take(MaxListedOrders))
                         {
                             recent.Add(new JsonObject
                             {
@@ -414,6 +430,9 @@ namespace SmartSupport_AI.BLL.Services.Classes.AI
                         result = new JsonObject
                         {
                             ["total_orders"] = orders.Count,
+                            ["active_orders"] = activeCount,
+                            ["closed_orders"] = orders.Count - activeCount,
+                            ["includes_closed"] = includeClosed,
                             ["orders"] = recent
                         };
                         break;
@@ -549,6 +568,8 @@ namespace SmartSupport_AI.BLL.Services.Classes.AI
             prompt.AppendLine("- Answer only from the knowledge articles, the store policies and the tool results below. Never invent order details, prices or policies.");
             prompt.AppendLine("- Use check_order_status to answer questions about an order.");
             prompt.AppendLine("- If the customer asks about an order without giving its number, call list_my_orders first. If they have exactly one order, check that one directly. If they have several, ask which one they mean and list the order numbers with their status. If they have none, tell them you could not find any orders on their account.");
+            prompt.AppendLine("- Delivered (received) and Cancelled orders are closed. Do not list or mention them unless the customer asks about past, delivered, received or cancelled orders; only then call list_my_orders with include_closed set to true. If the customer has no active orders but has closed ones, say they have no active orders and offer to show their past orders.");
+            prompt.AppendLine("- When the customer wants a refund but gives no order number, call list_my_orders with include_closed set to true, because only delivered orders can be refunded.");
             prompt.AppendLine("- Before calling request_refund, repeat the order number, amount and reason and wait until the customer clearly confirms.");
             prompt.AppendLine("- If you cannot help, the customer is upset, or they ask for a human, set \"escalate\" to true.");
             prompt.AppendLine("- Reply in the customer's language, briefly and politely.");

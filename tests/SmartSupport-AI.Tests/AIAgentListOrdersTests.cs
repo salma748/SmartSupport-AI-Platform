@@ -75,6 +75,8 @@ namespace SmartSupport_AI.Tests
 
             Assert.Equal("list_my_orders", toolResponse["name"]!.GetValue<string>());
             Assert.Equal(12, toolResponse["response"]!["total_orders"]!.GetValue<int>());
+            Assert.Equal(12, toolResponse["response"]!["active_orders"]!.GetValue<int>());
+            Assert.Equal(0, toolResponse["response"]!["closed_orders"]!.GetValue<int>());
 
             var listed = toolResponse["response"]!["orders"]!.AsArray()
                 .Select(o => o!["order_number"]!.GetValue<string>())
@@ -83,6 +85,68 @@ namespace SmartSupport_AI.Tests
             Assert.Equal(10, listed.Count);
             Assert.Equal("BA-012", listed[0]);
             Assert.Equal("BA-003", listed[^1]);
+        }
+
+        [Fact]
+        public async Task List_my_orders_hides_delivered_and_cancelled_orders_by_default()
+        {
+            var response = await RunListMyOrdersAsync(MixedOrders(), new JsonObject());
+
+            Assert.Equal(new[] { "BA-004", "BA-001" }, ListedNumbers(response));
+            Assert.Equal(4, response["total_orders"]!.GetValue<int>());
+            Assert.Equal(2, response["active_orders"]!.GetValue<int>());
+            Assert.Equal(2, response["closed_orders"]!.GetValue<int>());
+            Assert.False(response["includes_closed"]!.GetValue<bool>());
+        }
+
+        [Fact]
+        public async Task List_my_orders_includes_delivered_and_cancelled_orders_when_asked()
+        {
+            var response = await RunListMyOrdersAsync(MixedOrders(), new JsonObject { ["include_closed"] = true });
+
+            Assert.Equal(new[] { "BA-004", "BA-003", "BA-002", "BA-001" }, ListedNumbers(response));
+            Assert.Equal(2, response["closed_orders"]!.GetValue<int>());
+            Assert.True(response["includes_closed"]!.GetValue<bool>());
+        }
+
+        private static List<OrderDto> MixedOrders()
+        {
+            var statuses = new[] { "Pending", "Delivered", "Cancelled", "Out for Delivery" };
+            return statuses
+                .Select((status, i) => new OrderDto
+                {
+                    OrderId = i + 1,
+                    CustomerId = SignedInCustomerId,
+                    OrderNumber = $"BA-{i + 1:000}",
+                    OrderStatus = status,
+                    TotalAmount = 100,
+                    PlacedAt = new DateTime(2026, 1, i + 1, 0, 0, 0, DateTimeKind.Utc)
+                })
+                .ToList();
+        }
+
+        private static List<string> ListedNumbers(JsonNode response) =>
+            response["orders"]!.AsArray().Select(o => o!["order_number"]!.GetValue<string>()).ToList();
+
+        // Has Gemini call list_my_orders once with the given args and returns what the tool sent back.
+        private static async Task<JsonNode> RunListMyOrdersAsync(List<OrderDto> orders, JsonObject toolArgs)
+        {
+            var orderService = Fake<IOrderService>.Create(new()
+            {
+                [nameof(IOrderService.GetOrdersByCustomerAsync)] = _ => Task.FromResult(orders)
+            });
+
+            var gemini = new ScriptedGemini(
+                ModelTurn(new JsonObject { ["functionCall"] = new JsonObject { ["name"] = "list_my_orders", ["args"] = toolArgs } }),
+                ModelTurn(new JsonObject { ["text"] = """{"answer": "Here are your orders.", "intent": "General", "confidence": 0.9, "escalate": false, "escalation_reason": "", "used_article_ids": []}""" }));
+
+            var reply = await CreateAgent(gemini, orderService).ReplyAsync(ConversationId, SignedInCustomerId, TriggerMessageId);
+            Assert.NotNull(reply);
+
+            return gemini.Requests[1]["contents"]!.AsArray()
+                .SelectMany(c => c!["parts"]!.AsArray())
+                .Select(p => p!["functionResponse"])
+                .Single(r => r != null)!["response"]!;
         }
 
         private static JsonObject ModelTurn(JsonObject part) => new()
