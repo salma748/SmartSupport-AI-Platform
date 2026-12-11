@@ -9,6 +9,7 @@ namespace SmartSupport_AI.BLL.DTOs.Authentication
     {
         [Required]
         [MaxLength(100)]
+        [RegularExpression(@".*\p{L}.*", ErrorMessage = "Name must contain at least one letter.")]
         public string FullName { get; set; } = string.Empty;
 
         [Required]
