@@ -194,10 +194,10 @@ namespace SmartSupport_AI.BLL.Services.Classes.Store
 
         public Task<List<Order>> GetAllOrdersAsync(string? status)
         {
-            var query = _db.Orders.AsNoTracking().Include(o => o.Items).AsQueryable();
+            var query = _db.Orders.AsNoTracking();
             if (!string.IsNullOrWhiteSpace(status))
                 query = query.Where(o => o.OrderStatus == status);
-            return query.OrderByDescending(o => o.PlacedAt).Take(200).ToListAsync();
+            return query.OrderByDescending(o => o.PlacedAt).ToListAsync();
         }
 
         public async Task<TrackingResult?> GetOrderForAdminAsync(int orderId)

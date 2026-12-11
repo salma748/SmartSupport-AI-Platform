@@ -22,7 +22,7 @@
     const io = new IntersectionObserver(entries => {
       entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } });
     }, { threshold: 0.08 });
-    document.querySelectorAll(".card, .tile, .perks > *, .panel, .order-card").forEach((el, i) => {
+    document.querySelectorAll(".card, .tile, .perks > *, .panel:not([data-no-reveal]), .order-card").forEach((el, i) => {
       el.classList.add("reveal");
       el.style.transitionDelay = (i % 4) * 70 + "ms";
       io.observe(el);
