@@ -159,6 +159,8 @@ namespace SmartSupport_AI.PL
 
             // Store module (catalog, cart, checkout, tracking). The cart is kept in the session.
             builder.Services.AddScoped<IStoreService, StoreService>();
+            builder.Services.AddAuthorizationBuilder().AddPolicy(CartSession.AccessPolicy,
+                policy => policy.RequireAssertion(context => CartSession.CanUseCart(context.User)));
             builder.Services.AddDistributedMemoryCache();
             builder.Services.AddSession(options =>
             {

@@ -21,7 +21,7 @@
       <div><dt>Availability</dt><dd>@(p.Stock == 0 ? "Sold out" : p.Stock <= 5 ? $"Only {p.Stock} left" : "In stock")</dd></div>
     </dl>
 
-    @if (p.Stock > 0)
+    @if (p.Stock > 0 && CartSession.CanUseCart(User))
     {
       <form method="post" asp-controller="Cart" asp-action="Add" class="buy">
         <input type="hidden" name="productId" value="@p.ProductId">
@@ -33,7 +33,7 @@
         <button class="btn" type="submit">Add to cart</button>
       </form>
     }
-    else
+    else if (p.Stock <= 0)
     {
       <p class="flash flash-error">This piece is sold out right now. Ask our assistant when it will be back.</p>
     }

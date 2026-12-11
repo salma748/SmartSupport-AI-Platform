@@ -32,10 +32,14 @@
   // ---- Cart badge bounce right after something was added
   const badge = document.querySelector(".cart-count");
   try {
-    const before = Number(sessionStorage.getItem("bayt.cart")) || 0;
-    const now = badge ? Number(badge.textContent) || 0 : 0;
-    if (badge && now > before) badge.classList.add("bump");
-    sessionStorage.setItem("bayt.cart", String(now));
+    if (badge) {
+      const before = Number(sessionStorage.getItem("bayt.cart")) || 0;
+      const now = Number(badge.textContent) || 0;
+      if (now > before) badge.classList.add("bump");
+      sessionStorage.setItem("bayt.cart", String(now));
+    } else {
+      sessionStorage.removeItem("bayt.cart");
+    }
   } catch (e) { /* storage may be blocked, the bounce is optional */ }
 
   // ---- Chat bubble
