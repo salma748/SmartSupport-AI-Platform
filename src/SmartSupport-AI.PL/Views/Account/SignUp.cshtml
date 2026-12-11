@@ -11,7 +11,8 @@
   <p class="subtitle">Create a customer account to get personalized support.</p>
   <form class="auth-form" id="signup-form" method="post" asp-controller="Account" asp-action="SignUp" asp-antiforgery="false">
     <label class="field-label" for="full_name">Full name</label>
-    <input id="full_name" name="full_name" type="text" maxlength="150" autocomplete="name" placeholder="Your full name" required>
+   <input id="full_name" name="full_name" type="text" maxlength="150"
+       autocomplete="name" placeholder="Your full name" required>
     <label class="field-label" for="email">Email address</label>
     <input id="email" name="email" type="email" maxlength="255" autocomplete="email" placeholder="you&#64;example.com" required>
     <label class="field-label" for="phone">Phone number</label>
