@@ -16,10 +16,5 @@ namespace SmartSupport_AI.BLL.Services.Interfaces.Conversations
         Task<MessageDto?> SaveAgentMessageAsync(int conversationId, int agentId, string content);
 
         Task<List<MessageDto>?> GetRecentMessagesAsync(int conversationId, int customerId, int count);
-
-        Task<SendMessageWithAttachmentsResultDto?> SendMessageWithAttachmentsAsync(
-            int customerId,
-            SendMessageDto messageDto,
-            List<AttachmentUploadDto>? files);
     }
 }
