@@ -315,7 +315,14 @@ document.addEventListener("DOMContentLoaded", () => {
       sendButton.disabled = !enabled;
     }
 
-    function convTitle(c) { return c.summary || `Conversation #${c.conversationId}`; }
+    function convTitle(c) {
+  const index = conversations.findIndex(item => item.conversationId === c.conversationId);
+  const number = index >= 0 ? conversations.length - index : c.conversationId;
+
+  return c.summary
+    ? `Conversation #${number} — ${c.summary}`
+    : `Conversation #${number}`;
+}
     function isActive(c) { return String(c.status).toLowerCase() !== "closed"; }
 
     function renderConversationLists() {
