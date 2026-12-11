@@ -94,7 +94,7 @@ namespace SmartSupport_AI.BLL.Services.Classes.Store
         // Delivery fee by region (governorate names are Arabic, as in the checkout list). Orders of 3000 EGP or more ship free.
         public decimal GetShippingFee(string governorate, decimal subtotal)
         {
-            return 70m;
+            return subtotal >= FreeShippingFrom ? 0m : 70m; 
         }
 
         public async Task<Order> PlaceOrderAsync(int customerId, CheckoutDto dto, IEnumerable<CartEntry> entries)

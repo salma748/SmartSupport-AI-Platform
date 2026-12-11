@@ -57,7 +57,10 @@
     }
       <hr>
       <div class="row"><span>Subtotal</span><strong>@StoreFormat.Money(Model.Cart.Subtotal)</strong></div>
-      <div class="row"><span>Delivery</span><strong>EGP 70</strong></div>
-      <div class="row total"><span>Total</span><strong>@StoreFormat.Money(Model.Cart.Subtotal + 70)</strong></div>
+      <div class="row">
+  <span>Delivery</span>
+  <strong>@(Model.ShippingFee == 0 ? "Free" : StoreFormat.Money(Model.ShippingFee))</strong>
+</div>
+      <div class="row total"><span>Total</span><strong>@StoreFormat.Money(Model.Cart.Subtotal + Model.ShippingFee)</strong></div>
   </aside>
 </div>
