@@ -171,6 +171,18 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   });
 
+  const passwordForm = document.querySelector("[data-password-toggle]")?.form;
+  passwordForm?.addEventListener("click", event => {
+    const toggle = event.target.closest("[data-password-toggle]");
+    if (!toggle) return;
+
+    const input = $(toggle.getAttribute("aria-controls"));
+    const show = input.type === "password";
+    input.type = show ? "text" : "password";
+    toggle.toggleAttribute("data-password-visible", show);
+    toggle.setAttribute("aria-label", `${show ? "Hide" : "Show"} ${toggle.dataset.passwordToggle}`);
+  });
+
   // =====================================
   // SIGN IN
   // =====================================

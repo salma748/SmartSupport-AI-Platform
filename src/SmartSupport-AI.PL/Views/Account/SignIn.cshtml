@@ -13,7 +13,16 @@
     <label class="field-label" for="email">Email address</label>
     <input id="email" name="email" type="email" placeholder="you&#64;example.com" autocomplete="username" required maxlength="255">
     <label class="field-label" for="password">Password</label>
-    <input id="password" name="password" type="password" placeholder="Enter your password" autocomplete="current-password" required>
+    <div class="password-field">
+      <input id="password" name="password" type="password" placeholder="Enter your password" autocomplete="current-password" required>
+      <button class="password-toggle" type="button" data-password-toggle="password" aria-controls="password" aria-label="Show password">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6-10-6-10-6Z"/>
+          <circle cx="12" cy="12" r="2.5"/>
+          <path class="password-toggle-slash" d="m3 3 18 18"/>
+        </svg>
+      </button>
+    </div>
     <div class="auth-options">
       <label class="check-label"><input type="checkbox" name="rememberMe"> Remember me</label>
       <a asp-controller="Account" asp-action="ForgotPassword">Forgot password?</a>
