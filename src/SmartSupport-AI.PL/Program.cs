@@ -35,7 +35,6 @@ using SmartSupport_AI.DAL.Repositories.Interfaces.Users;
 using SmartSupport_AI.PL.Hubs;
 using SmartSupport_AI.PL.Infrastructure;
 using Microsoft.AspNetCore.Mvc;
-using SmartSupport_AI.PL.Services.FileStorage;
 
 namespace SmartSupport_AI.PL
 {
@@ -135,9 +134,9 @@ namespace SmartSupport_AI.PL
             builder.Services.AddScoped<IMessageRepository, MessageRepository>();
             builder.Services.AddScoped<IConversationService, ConversationService>();
             builder.Services.AddScoped<IMessageService, MessageService>();
-            builder.Services.AddScoped<IFileStorageService, LocalFileStorageService>();
-            builder.Services.AddScoped<IAttachmentService, AttachmentService>();
-            builder.Services.AddScoped<IAttachmentRepository, AttachmentRepository>();
+            //builder.Services.AddScoped<IFileStorageService, LocalFileStorageService>();
+            //builder.Services.AddScoped<IAttachmentService, AttachmentService>();
+            //builder.Services.AddScoped<IAttachmentRepository, AttachmentRepository>();
 
             // Tickets module
             builder.Services.AddScoped<ISupportTicketRepository, SupportTicketRepository>();

@@ -12,13 +12,11 @@ namespace SmartSupport_AI.BLL.Services.Classes.Conversations
     {
         private readonly IMessageRepository _messageRepository;
         private readonly IConversationRepository _conversationRepository;
-        private readonly IAttachmentService _attachmentService;
 
-        public MessageService(IMessageRepository messageRepository,IConversationRepository conversationRepository,IAttachmentService attachmentService)
+        public MessageService(IMessageRepository messageRepository,IConversationRepository conversationRepository)
         {
             _messageRepository = messageRepository;
             _conversationRepository = conversationRepository;
-            _attachmentService = attachmentService;
         }
 
         public async Task<List<MessageDto>?> GetConversationMessagesAsync(int conversationId,int customerId)
@@ -235,42 +233,6 @@ namespace SmartSupport_AI.BLL.Services.Classes.Conversations
             }).ToList();
         }
 
-        public async Task<SendMessageWithAttachmentsResultDto?> SendMessageWithAttachmentsAsync(
-            int customerId,
-            SendMessageDto messageDto,
-            List<AttachmentUploadDto>? files)
-        {
-            var message = await SendMessageAsync(customerId, messageDto);
-
-            if (message == null)
-            {
-                return null;
-            }
-
-            var attachments = new List<AttachmentDto>();
-
-            if (files != null && files.Count > 0)
-            {
-                var uploadedAttachments = await _attachmentService.UploadAttachmentsAsync(
-                    message.ConversationId,
-                    message.MessageId,
-                    customerId,
-                    files);
-
-                if (uploadedAttachments == null)
-                {
-                    throw new InvalidOperationException("The message was saved, but its attachments could not be uploaded.");
-                }
-
-                attachments = uploadedAttachments;
-            }
-
-            return new SendMessageWithAttachmentsResultDto
-            {
-                Message = message,
-                Attachments = attachments
-            };
-        }
 
     }
 }
