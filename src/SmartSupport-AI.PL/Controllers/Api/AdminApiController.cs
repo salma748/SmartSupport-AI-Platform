@@ -1,5 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using SmartSupport_AI.BLL.Constants;
 using SmartSupport_AI.BLL.DTOs.Orders;
@@ -34,6 +35,7 @@ namespace SmartSupport_AI.PL.Controllers.Api
         private readonly IGenericRepository<ActionLog> _logs;
         private readonly IGenericRepository<Administrator> _administrators;
         private readonly IGenericRepository<Order> _orders;
+        private readonly UserManager<User> _userManager;
         private readonly IAIConfigurationRepository _aiConfigurations;
         private readonly IRefundService _refundService;
 
@@ -48,7 +50,8 @@ namespace SmartSupport_AI.PL.Controllers.Api
             IGenericRepository<Administrator> administrators,
             IGenericRepository<Order> orders,
             IAIConfigurationRepository aiConfigurations,
-            IRefundService refundService)
+            IRefundService refundService,
+            UserManager<User> userManager)
         {
             _conversations = conversations;
             _tickets = tickets;
@@ -61,6 +64,7 @@ namespace SmartSupport_AI.PL.Controllers.Api
             _orders = orders;
             _aiConfigurations = aiConfigurations;
             _refundService = refundService;
+            _userManager = userManager;
         }
 
         private async Task<int> GetAdminIdAsync()
@@ -105,6 +109,56 @@ namespace SmartSupport_AI.PL.Controllers.Api
                 feedbackCount = feedback.Count,
                 week
             });
+        }
+        [HttpGet("customers")]
+        public async Task<IActionResult> Customers()
+        {
+            var customers = await _userManager.GetUsersInRoleAsync(AppRoles.Customer);
+
+            return Ok(customers
+                .OrderByDescending(u => u.CreatedAt)
+                .Select(u => new
+                {
+                    userId = u.Id,
+                    u.FullName,
+                    u.Email,
+                    u.Status,
+                    u.CreatedAt
+                }));
+        }
+
+        [HttpPost("customers/{userId:int}/block")]
+        public async Task<IActionResult> BlockCustomer(int userId)
+        {
+            var user = await _userManager.FindByIdAsync(userId.ToString());
+
+            if (user == null || !await _userManager.IsInRoleAsync(user, AppRoles.Customer))
+                return NotFound();
+
+            user.Status = "Blocked";
+            var result = await _userManager.UpdateAsync(user);
+
+            if (!result.Succeeded)
+                return Fail(StatusCodes.Status400BadRequest, "Could not block this customer.");
+
+            return Ok(new { success = true });
+        }
+
+        [HttpPost("customers/{userId:int}/unblock")]
+        public async Task<IActionResult> UnblockCustomer(int userId)
+        {
+            var user = await _userManager.FindByIdAsync(userId.ToString());
+
+            if (user == null || !await _userManager.IsInRoleAsync(user, AppRoles.Customer))
+                return NotFound();
+
+            user.Status = "Active";
+            var result = await _userManager.UpdateAsync(user);
+
+            if (!result.Succeeded)
+                return Fail(StatusCodes.Status400BadRequest, "Could not unblock this customer.");
+
+            return Ok(new { success = true });
         }
 
         // ---- Knowledge base ----------------------------------------------------------------

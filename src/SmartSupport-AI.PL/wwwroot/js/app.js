@@ -799,6 +799,43 @@ document.addEventListener("DOMContentLoaded", () => {
       ["ad-total", "ad-closed", "ad-escalated", "ad-rating"].forEach(id => { $(id).textContent = "–"; });
       showError("ad-status", error, "Could not load overview.");
     });
+    function loadCustomers() {
+  Api.get("/admin/customers").then(rows => {
+    setHtml("ad-customers", list(rows, [
+      { head: "NAME", cell: r => `<strong>${esc(r.fullName)}</strong>` },
+      { head: "EMAIL", cell: r => esc(r.email) },
+      { head: "REGISTERED", cell: r => esc(fmtDate(r.createdAt)) },
+      { head: "STATUS", cell: r => esc(r.status) },
+      {
+        head: "",
+        cell: r => `<button class="text-button" type="button"
+          data-customer="${r.userId}"
+          data-action="${r.status === "Blocked" ? "unblock" : "block"}">
+          ${r.status === "Blocked" ? "Unblock" : "Block"}
+        </button>`
+      }
+    ]) || '<p class="empty-state">No customers yet.</p>');
+  }).catch(error =>
+    showError("ad-customers", error, "Could not load customers.")
+  );
+}
+
+$("ad-customers").addEventListener("click", async event => {
+  const button = event.target.closest("[data-customer]");
+  if (!button) return;
+
+  try {
+    await Api.post(
+      `/admin/customers/${button.dataset.customer}/${button.dataset.action}`
+    );
+    showToast(button.dataset.action === "block"
+      ? "Customer blocked."
+      : "Customer unblocked.");
+    loadCustomers();
+  } catch (error) {
+    showToast(error.message);
+  }
+});
 
     // ---- Knowledge base ----
     function loadArticles() {
@@ -961,6 +998,7 @@ document.addEventListener("DOMContentLoaded", () => {
     loadAi();
     loadPolicies();
     loadRefunds();
+    loadCustomers();
   }
 
 });

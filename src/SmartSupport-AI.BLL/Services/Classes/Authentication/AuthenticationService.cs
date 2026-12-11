@@ -95,6 +95,12 @@ namespace SmartSupport_AI.BLL.Services.Classes.Authentication
                 return result;
             }
 
+            if (string.Equals(user.Status, "Blocked", StringComparison.OrdinalIgnoreCase))
+            {
+                result.Errors.Add("This account has been blocked. Contact support.");
+                return result;
+            }
+
             var signInResult = await _signInManager.PasswordSignInAsync(
                 user,
                 dto.Password,

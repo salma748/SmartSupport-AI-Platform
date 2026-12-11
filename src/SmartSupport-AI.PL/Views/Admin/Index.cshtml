@@ -6,6 +6,7 @@
   <header class="topbar"><a class="brand" asp-controller="Home" asp-action="Index"><span class="brand-mark">B</span><span>Bayt El-Ateeq<span class="brand-ai"> Support</span></span></a><div class="topbar-right"><a class="button secondary" asp-controller="Manage" asp-action="Orders">Manage shop</a><a class="button secondary" asp-controller="Home" asp-action="Index">View store</a><div class="avatar admin-avatar" id="user-avatar"></div></div></header>
 <div class="app-shell">
   <aside class="sidebar"><p class="side-label">ADMINISTRATION</p><a class="nav-link active" href="#dashboard" data-section="dashboard">⌂ <span>Dashboard</span></a><a class="nav-link" href="#knowledge" data-section="knowledge">◇ <span>Knowledge base</span></a><a class="nav-link" href="#ai-settings" data-section="ai-settings">✦ <span>AI configuration</span></a><a class="nav-link" href="#policies" data-section="policies">⚙ <span>System policies</span></a><a class="nav-link" href="#refunds" data-section="refunds">↶ <span>Refunds</span></a><a class="nav-link" href="#activity" data-section="activity">◷ <span>Activity logs</span></a><div class="sidebar-bottom"><a class="nav-link" href="#" data-logout>↪ <span>Sign out</span></a></div></aside>
+  <a class="nav-link" href="#customers" data-section="customers">♙ <span>Customers</span></a>
   <main class="main-content">
   <section class="page-section active" id="dashboard"><div class="page-heading"><div><span class="eyebrow">OVERVIEW</span><h1>Admin dashboard</h1><p class="muted">A simple overview of your support operations.</p></div></div>
 <div class="stats-grid">
@@ -16,6 +17,18 @@
 <div class="content-grid">
   <article class="panel"><div class="panel-heading"><div><h2>Conversation activity</h2><p class="muted">Conversations started in the last 7 days</p></div></div><div class="chart-bars" id="ad-chart"></div></article>
   <article class="panel"><div class="panel-heading"><div><h2>System status</h2><p class="muted">Live from the backend</p></div></div><div id="ad-status"><p class="empty-state">Loading…</p></div></article></div></section>
+  <section class="page-section" id="customers">
+  <div class="page-heading">
+    <div>
+      <span class="eyebrow">CUSTOMERS</span>
+      <h1>Customers</h1>
+      <p class="muted">View registered customers and manage account access.</p>
+    </div>
+  </div>
+  <article class="panel">
+    <div id="ad-customers"><p class="empty-state">Loading…</p></div>
+  </article>
+</section>
   <section class="page-section" id="knowledge"><div class="page-heading"><div><span class="eyebrow">CONTENT</span><h1>Knowledge base</h1><p class="muted">Manage the articles used by the support assistant.</p></div><button class="button primary" type="button" id="new-article">＋ New article</button></div>
   <article class="panel form-panel" id="article-panel" hidden><h2>New article</h2><form id="article-form"><label>Category<select id="art-category" required></select></label><label>Title<input id="art-title" maxlength="200" required></label><label>Content<textarea id="art-content" rows="6" required></textarea></label><label>Status<select id="art-status"><option>Draft</option><option>Published</option></select></label><p class="auth-error" id="art-error" role="alert"></p><div class="form-actions"><button class="button primary" type="submit">Save article</button> <button class="text-button" type="button" id="art-cancel">Cancel</button></div></form><form id="category-form" style="margin-top:18px"><label>Or add a new category<input id="cat-name" maxlength="200" placeholder="Category name"></label><button class="button" type="submit">Add category</button></form></article><article class="panel"><div id="ad-articles"><p class="empty-state">Loading…</p></div></article></section>
   <section class="page-section" id="ai-settings"><div class="page-heading"><div><span class="eyebrow">AI MANAGEMENT</span><h1>AI configuration</h1><p class="muted">Review the assistant configuration.</p></div></div>
