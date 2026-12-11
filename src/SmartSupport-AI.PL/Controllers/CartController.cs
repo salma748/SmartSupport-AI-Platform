@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using SmartSupport_AI.BLL.Services.Interfaces.Store;
 using SmartSupport_AI.PL.Infrastructure;
@@ -6,6 +7,7 @@ using SmartSupport_AI.PL.Models;
 namespace SmartSupport_AI.PL.Controllers
 {
     // The cart works for guests too; signing in is only needed at checkout.
+    [Authorize(Policy = CartSession.AccessPolicy)]
     public class CartController : Controller
     {
         private readonly IStoreService _store;
@@ -15,9 +17,10 @@ namespace SmartSupport_AI.PL.Controllers
             _store = store;
         }
 
+        [HttpGet]
         public async Task<IActionResult> Index()
         {
-            var lines = await _store.GetCartLinesAsync(CartSession.Get(HttpContext.Session));
+            var lines = await _store.GetCartLinesAsync(CartSession.Get(HttpContext));
             return View(new CartViewModel { Lines = lines });
         }
 
@@ -27,7 +30,7 @@ namespace SmartSupport_AI.PL.Controllers
             var product = await _store.GetProductAsync(productId);
             if (product == null) return NotFound();
 
-            var cart = CartSession.Get(HttpContext.Session);
+            var cart = CartSession.Get(HttpContext);
             var entry = cart.FirstOrDefault(e => e.ProductId == productId);
             var wanted = Math.Max(1, quantity) + (entry?.Quantity ?? 0);
             var allowed = Math.Min(Math.Min(wanted, CartSession.MaxPerItem), product.Stock);
@@ -41,7 +44,7 @@ namespace SmartSupport_AI.PL.Controllers
                 if (entry == null) cart.Add(new() { ProductId = productId, Quantity = allowed });
                 else entry.Quantity = allowed;
 
-                CartSession.Save(HttpContext.Session, cart);
+                CartSession.Save(HttpContext, cart);
                 TempData["Message"] = allowed < wanted
                     ? $"Added \"{product.Name}\" - that is the most we can offer right now."
                     : $"Added \"{product.Name}\" to your cart.";
@@ -53,7 +56,7 @@ namespace SmartSupport_AI.PL.Controllers
         [HttpPost]
         public async Task<IActionResult> Update(int productId, int quantity)
         {
-            var cart = CartSession.Get(HttpContext.Session);
+            var cart = CartSession.Get(HttpContext);
             var entry = cart.FirstOrDefault(e => e.ProductId == productId);
 
             if (entry != null)
@@ -61,7 +64,7 @@ namespace SmartSupport_AI.PL.Controllers
                 var product = await _store.GetProductAsync(productId);
                 if (quantity <= 0 || product == null) cart.Remove(entry);
                 else entry.Quantity = Math.Min(Math.Min(quantity, CartSession.MaxPerItem), product.Stock);
-                CartSession.Save(HttpContext.Session, cart);
+                CartSession.Save(HttpContext, cart);
             }
 
             return RedirectToAction(nameof(Index));
@@ -70,9 +73,9 @@ namespace SmartSupport_AI.PL.Controllers
         [HttpPost]
         public IActionResult Remove(int productId)
         {
-            var cart = CartSession.Get(HttpContext.Session);
+            var cart = CartSession.Get(HttpContext);
             cart.RemoveAll(e => e.ProductId == productId);
-            CartSession.Save(HttpContext.Session, cart);
+            CartSession.Save(HttpContext, cart);
             return RedirectToAction(nameof(Index));
         }
 

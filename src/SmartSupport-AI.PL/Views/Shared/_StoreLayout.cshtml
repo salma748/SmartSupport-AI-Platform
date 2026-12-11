@@ -7,7 +7,8 @@
     var pageTitle = string.IsNullOrEmpty(title) ? "Bayt El-Ateeq | Antiques & Wooden Frames" : title + " | Bayt El-Ateeq";
     var csrfToken = Antiforgery.GetAndStoreTokens(Context).RequestToken;
     var categories = await Store.GetCategoriesAsync();
-    var cartCount = CartSession.Count(Context.Session);
+    var canUseCart = CartSession.CanUseCart(User);
+    var cartCount = canUseCart ? CartSession.Count(Context) : 0;
     var signedIn = User.Identity?.IsAuthenticated == true;
     var isCustomer = User.IsInRole(AppRoles.Customer);
     var isAdmin = User.IsInRole(AppRoles.Administrator);
@@ -71,7 +72,7 @@
         {
               <a asp-controller="Account" asp-action="SignIn">Sign in</a>
         }
-              @if (!isAdmin && !isAgent)
+              @if (canUseCart)
         {
               <a class="cart-link" asp-controller="Cart" asp-action="Index">Cart<span class="cart-count" hidden="@(cartCount == 0 ? "hidden" : null)">@cartCount</span></a>
         }

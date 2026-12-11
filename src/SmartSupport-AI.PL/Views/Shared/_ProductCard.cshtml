@@ -10,7 +10,7 @@
     <p class="card-meta ar">@Model.Material · @Model.Origin</p>
     <div class="card-foot">
       <strong class="price">@StoreFormat.Money(Model.Price)</strong>
-      @if (Model.Stock > 0)
+      @if (Model.Stock > 0 && CartSession.CanUseCart(User))
       {
         <form method="post" asp-controller="Cart" asp-action="Add">
           <input type="hidden" name="productId" value="@Model.ProductId">

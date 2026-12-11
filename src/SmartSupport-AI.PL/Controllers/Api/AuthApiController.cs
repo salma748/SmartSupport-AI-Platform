@@ -24,6 +24,7 @@ namespace SmartSupport_AI.PL.Controllers.Api
         [AllowAnonymous]
         public async Task<IActionResult> Login([FromBody] LoginDto dto)
         {
+            var wasGuest = User.Identity?.IsAuthenticated != true;
             var result = await _authenticationService.LoginAsync(dto);
 
             if (!result.Succeeded)
@@ -38,6 +39,8 @@ namespace SmartSupport_AI.PL.Controllers.Api
                 return Fail(StatusCodes.Status401Unauthorized, "Invalid email or password.");
             }
 
+            // Identity has installed the new principal on this request.
+            CartSession.OnSignIn(HttpContext, wasGuest);
             return Ok(new { success = true, user = await BuildUserAsync(user) });
         }
 
@@ -63,6 +66,7 @@ namespace SmartSupport_AI.PL.Controllers.Api
         public async Task<IActionResult> Logout()
         {
             await _authenticationService.LogoutAsync();
+            CartSession.Clear(HttpContext.Session);
             return Ok(new { success = true });
         }
 

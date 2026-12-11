@@ -15,6 +15,13 @@ h1{font-size:29px;letter-spacing:-1px;margin:9px 0}.subtitle{color:var(--muted);
 .auth-form label.field-label{display:block;font-size:12px;font-weight:700;margin:15px 0 7px}
 .auth-form input,.auth-form select{width:100%;padding:13px 14px;border:1px solid var(--line);border-radius:11px;font:inherit;font-size:13px;outline:none;background:#fff;color:var(--ink)}
 .auth-form input:focus,.auth-form select:focus{border-color:#cfae85;box-shadow:0 0 0 3px #f3e8d6}
+.auth-form .password-field{position:relative}
+.auth-form .password-field input{padding-inline-end:48px}
+.auth-form .password-field input::-ms-reveal{display:none}
+.auth-form .password-toggle{position:absolute;inset-block:0;inset-inline-end:3px;display:grid;place-items:center;width:44px;padding:0;border:0;border-radius:9px;background:transparent;color:var(--muted)}
+.auth-form .password-toggle:hover,.auth-form .password-toggle:focus-visible{color:var(--blue)}
+.auth-form .password-toggle:focus-visible{outline:2px solid var(--blue);outline-offset:-4px}
+.auth-form .password-toggle[data-password-visible] .password-toggle-slash{display:none}
 .form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}.auth-options{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:14px 0 22px;font-size:11px;color:var(--muted)}
 .check-label{display:flex;align-items:center;gap:7px}.check-label input{width:auto}
 .primary-btn{width:100%;border:0;border-radius:11px;background:var(--blue);color:white;padding:14px;font-size:13px;font-weight:700;cursor:pointer}

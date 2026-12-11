@@ -10,7 +10,7 @@ using SmartSupport_AI.PL.Models;
 namespace SmartSupport_AI.PL.Controllers
 {
     // Checkout: delivery details + cash on delivery. Only signed-in customers can place an order.
-    [Authorize(Roles = AppRoles.Customer)]
+    [Authorize(Roles = AppRoles.Customer, Policy = CartSession.AccessPolicy)]
     public class CheckoutController : Controller
     {
         private readonly IStoreService _store;
@@ -24,6 +24,7 @@ namespace SmartSupport_AI.PL.Controllers
             _userService = userService;
         }
 
+        [HttpGet]
         public async Task<IActionResult> Index()
         {
             var cart = await BuildCartAsync();
@@ -63,7 +64,7 @@ namespace SmartSupport_AI.PL.Controllers
                         City = form.City,
                         Address = form.Address
                     },
-                    CartSession.Get(HttpContext.Session));
+                    CartSession.Get(HttpContext));
 
                 CartSession.Clear(HttpContext.Session);
                 TempData["Message"] = $"Thank you! Your order {order.OrderNumber} was placed.";
@@ -81,7 +82,7 @@ namespace SmartSupport_AI.PL.Controllers
         private int CurrentUserId => int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
 
         private async Task<CartViewModel> BuildCartAsync() =>
-            new() { Lines = await _store.GetCartLinesAsync(CartSession.Get(HttpContext.Session)) };
+            new() { Lines = await _store.GetCartLinesAsync(CartSession.Get(HttpContext)) };
 
         private Task<CheckoutViewModel> BuildViewModelAsync(CheckoutForm form, CartViewModel cart) =>
             Task.FromResult(new CheckoutViewModel
