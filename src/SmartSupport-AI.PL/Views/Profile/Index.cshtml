@@ -1,0 +1,60 @@
+@using SmartSupport_AI.BLL.DTOs.Users
+@model ProfileViewModel
+@{
+    ViewData["Title"] = "My Profile | Bayt El-Ateeq Support";
+}
+
+<main class="app-shell">
+  <div class="main-content">
+    <div class="form-panel" style="overflow-wrap:anywhere; margin-inline:auto">
+      <div class="page-heading">
+        <h1>My profile</h1>
+        <a class="button secondary" asp-controller="@Model.DashboardController" asp-action="Index">Back to dashboard</a>
+      </div>
+
+      <section class="panel" aria-labelledby="personal-heading">
+        <h2 id="personal-heading">Personal information</h2>
+        @if (TempData["ProfileSaved"] is string message)
+        {
+          <p class="auth-success" role="status">@message</p>
+        }
+        <form class="auth-form" asp-action="Update" method="post">
+          <label class="field-label" asp-for="FullName">Full name</label>
+          <input asp-for="FullName" autocomplete="name" maxlength="@UserProfileDto.FullNameMaxLength" required>
+          <span asp-validation-for="FullName" class="auth-error" role="alert"></span>
+          <dl>
+            <dt>Email</dt>
+            <dd>@(string.IsNullOrWhiteSpace(Model.Account.Email) ? "—" : Model.Account.Email)</dd>
+            <dt>Phone number</dt>
+            <dd>@(string.IsNullOrWhiteSpace(Model.Account.Phone) ? "—" : Model.Account.Phone)</dd>
+          </dl>
+          <button class="button primary" type="submit">Save changes</button>
+        </form>
+      </section>
+
+      <section class="panel" aria-labelledby="account-heading">
+        <h2 id="account-heading">Account information</h2>
+        <dl>
+          <dt>Role</dt>
+          <dd>@Model.Roles</dd>
+          <dt>Account created</dt>
+          <dd>@StoreFormat.DateTimeText(Model.Account.CreatedAt)</dd>
+          @if (Model.Customer is { } customer)
+          {
+            <dt>Preferred language</dt>
+            <dd>@customer.PreferredLanguage</dd>
+          }
+          @if (Model.Agent is { } agent)
+          {
+            <dt>Department</dt>
+            <dd>@agent.Department</dd>
+            <dt>Skill level</dt>
+            <dd>@agent.SkillLevel</dd>
+            <dt>Availability</dt>
+            <dd>@agent.Availability</dd>
+          }
+        </dl>
+      </section>
+    </div>
+  </div>
+</main>
