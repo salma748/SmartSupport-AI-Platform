@@ -1,3 +1,5 @@
+@import url('https://fonts.googleapis.com/css2?family=El+Messiri:wght@400;500;600;700&family=Reem+Kufi:wght@500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Lobster&family=Aref+Ruqaa:wght@700&display=swap');
 @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap');
 
 *{box-sizing:border-box}
@@ -263,3 +265,35 @@ html{scroll-behavior:smooth}
   .reveal{opacity:1;transform:none}
 }
 .bubble{white-space:pre-wrap}
+img.brand-logo {
+    object-fit: cover;
+    padding: 0;
+    background: none
+}
+.brand strong {
+    font-family: "Lobster",cursive;
+    font-weight: 400;
+    font-size: 28px;
+    letter-spacing: .5px;
+    color: var(--brown)
+}
+
+.brand small {
+    font-family: "Aref Ruqaa",serif;
+    font-size: 16px
+}
+body.store {
+    font-family: Inter,"El Messiri",Arial,sans-serif
+}
+
+.ar, [lang="ar"] {
+    font-family: "El Messiri",Inter,sans-serif
+}
+
+h1, h2, h3 {
+    font-family: "Playfair Display","Reem Kufi",Georgia,serif
+}
+
+h1 {
+    letter-spacing: .5px
+}
