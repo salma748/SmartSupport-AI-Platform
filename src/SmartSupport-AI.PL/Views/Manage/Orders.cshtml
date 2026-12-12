@@ -20,7 +20,7 @@
   }
 </div>
 
-<section class="panel table-wrap">
+<section class="panel table-wrap" data-no-reveal>
   <table>
     <thead><tr><th>Order</th><th>Placed</th><th>Customer</th><th>Governorate</th><th>Total</th><th>Status</th><th></th></tr></thead>
     <tbody>
@@ -39,5 +39,5 @@
     </tbody>
   </table>
   @if (Model.Count == 0) { <p class="empty">No orders in this status.</p> }
-  else { <p class="muted small">Showing the latest @Model.Count orders.</p> }
+  else { <p class="muted small">Showing @Model.Count orders.</p> }
 </section>
