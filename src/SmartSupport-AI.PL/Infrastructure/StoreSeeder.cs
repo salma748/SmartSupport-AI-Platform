@@ -465,7 +465,7 @@ namespace SmartSupport_AI.PL.Infrastructure
             var articles = new (string Title, string Content)[]
             {
                 ("Shipping fees and delivery times",
-                 "Bayt El-Ateeq delivers all over Egypt. Shipping costs 40 EGP in Cairo and Giza, 55 EGP in Alexandria and 70 EGP in every other governorate. Orders of 3000 EGP or more ship free. Delivery takes about 2 days in Cairo and Giza, 3 days in Alexandria and up to 5 days elsewhere."),
+                 "Bayt El-Ateeq delivers all over Egypt. Shipping costs 70 EGP to any governorate. Orders of 3000 EGP or more ship free. Delivery takes about 2 days in Cairo and Giza, 3 days in Alexandria and up to 5 days elsewhere."),
                 ("Cash on delivery",
                  "All orders are paid in cash to the courier when the order arrives. No card details are needed. Please have the exact amount ready if you can."),
                 ("How to track your order",
@@ -496,7 +496,7 @@ namespace SmartSupport_AI.PL.Infrastructure
 
             var policies = new (string Name, string Value)[]
             {
-                ("Shipping policy", "Shipping fee: 40 EGP Cairo/Giza, 55 EGP Alexandria, 70 EGP elsewhere in Egypt. Free shipping on orders of 3000 EGP or more."),
+                ("Shipping policy", "Shipping fee: 70 EGP anywhere in Egypt. Free shipping on orders of 3000 EGP or more."),
                 ("Payment policy", "Payment is cash on delivery only. Prices are in Egyptian pounds (EGP)."),
                 ("Cancellation policy", "Customers can cancel an order while it is Pending or Processing. Shipped orders cannot be cancelled.")
             };
